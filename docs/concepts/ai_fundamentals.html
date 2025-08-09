@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Conceitos de IA - LLM Knowledge Summarizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .concept-card {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border-left: 5px solid #6c5ce7;
+        }
+        
+        .analogy-box {
+            background: #e8f4fd;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #74b9ff;
+        }
+        
+        .technical-box {
+            background: #f1f3f4;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #636e72;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .comparison-item {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .back-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #636e72 0%, #2d3436 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        h1 { color: white; font-size: 2.5em; margin-bottom: 15px; }
+        h2 { color: #2d3436; font-size: 2em; margin-bottom: 20px; }
+        h3 { color: #636e72; font-size: 1.4em; margin-bottom: 15px; }
+        
+        .emoji { font-size: 1.5em; margin-right: 10px; }
+        
+        @media (max-width: 768px) {
+            .container { margin: 10px; padding: 15px; }
+            .comparison-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../index.html" class="back-btn">← Voltar para Início</a>
+        
+        <div class="header">
+            <h1>🧠 Conceitos de IA Fundamentais</h1>
+            <p style="font-size: 1.2em;"><strong>LLM Knowledge Summarizer</strong></p>
+            <p>Entenda as tecnologias que tornam a sumarização inteligente possível</p>
+        </div>
+
+        <!-- Large Language Models -->
+        <div class="concept-card">
+            <h2><span class="emoji">🤖</span>Large Language Models (LLMs)</h2>
+            
+            <div class="technical-box">
+                <h3>📋 Definição Técnica</h3>
+                <p><strong>Large Language Models</strong> são redes neurais transformers treinadas em vastos conjuntos de texto para entender e gerar linguagem natural. Eles processam sequências de tokens (palavras/subpalavras) usando mecanismos de atenção para capturar dependências de longo alcance.</p>
+                
+                <h4 style="margin-top: 15px;">🔧 Como funciona no nosso projeto:</h4>
+                <ul style="margin-left: 20px;">
+                    <li><strong>Input</strong>: Dados estruturados de negócios (CSV/JSON)</li>
+                    <li><strong>Prompt Engineering</strong>: Instruções específicas para resumos executivos</li>
+                    <li><strong>Output</strong>: Summários em linguagem natural orientados à decisão</li>
+                    <li><strong>Models</strong>: GPT-4, Claude, Gemini conforme disponibilidade</li>
+                </ul>
+            </div>
+            
+            <div class="analogy-box">
+                <h3>💡 Analogia: O Consultor Superinteligente</h3>
+                <p>Imagine um consultor de negócios que:</p>
+                <ul style="margin-left: 20px;">
+                    <li>📚 <strong>Leu toda a internet</strong> - tem conhecimento vast sobre business</li>
+                    <li>⚡ <strong>Processa informação instantaneamente</strong> - analisa dados em segundos</li>
+                    <li>🎯 <strong>Fala a linguagem executiva</strong> - sabe como comunicar para gestores</li>
+                    <li>📊 <strong>Transforma números em insights</strong> - vê padrões que humanos perdem</li>
+                </ul>
+                <p style="margin-top: 15px;">O LLM é esse "consultor" que nunca dorme, nunca erra cálculos e sempre entrega resumos no formato certo.</p>
+            </div>
+        </div>
+
+        <!-- Vector Database -->
+        <div class="concept-card">
+            <h2><span class="emoji">🔍</span>Vector Database & Embeddings</h2>
+            
+            <div class="technical-box">
+                <h3>📋 Definição Técnica</h3>
+                <p><strong>Vector Databases</strong> armazenam dados como vetores matemáticos de alta dimensionalidade (embeddings) que representam significado semântico. Usam algoritmos como HNSW (Hierarchical Navigable Small World) para busca de similaridade eficiente.</p>
+                
+                <h4 style="margin-top: 15px;">🔧 Weaviate no nosso projeto:</h4>
+                <ul style="margin-left: 20px;">
+                    <li><strong>Schema</strong>: Documents com business_context, summary_history</li>
+                    <li><strong>Embeddings</strong>: Texto → vetores de 1536 dimensões</li>
+                    <li><strong>Similarity Search</strong>: Encontra documentos relacionados semanticamente</li>
+                    <li><strong>GraphQL API</strong>: Interface declarativa para consultas complexas</li>
+                </ul>
+            </div>
+            
+            <div class="analogy-box">
+                <h3>💡 Analogia: A Biblioteca Inteligente</h3>
+                <p>Imagine uma biblioteca onde:</p>
+                <ul style="margin-left: 20px;">
+                    <li>📚 <strong>Livros se organizam sozinhos</strong> - por assunto, não alfabeticamente</li>
+                    <li>🔍 <strong>Você pergunta "algo sobre vendas"</strong> - e ela encontra tudo relacionado</li>
+                    <li>🧠 <strong>Entende sinônimos</strong> - "receita", "faturamento" são tratados igual</li>
+                    <li>⚡ <strong>Busca é instantânea</strong> - milhões de documentos em milissegundos</li>
+                </ul>
+                <p style="margin-top: 15px;">O Weaviate é essa "biblioteca mágica" que entende o <em>significado</em> do texto, não apenas palavras-chave.</p>
+            </div>
+
+            <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <h3>🔬 Por que Vector Database?</h3>
+                <div class="comparison-grid">
+                    <div class="comparison-item" style="border-top: 3px solid #e74c3c;">
+                        <h4>❌ Busca Tradicional</h4>
+                        <ul>
+                            <li>Busca por palavras exatas</li>
+                            <li>"Vendas" ≠ "Revenue"</li>
+                            <li>Não entende contexto</li>
+                            <li>Resultados irrelevantes</li>
+                        </ul>
+                    </div>
+                    <div class="comparison-item" style="border-top: 3px solid #00b894;">
+                        <h4>✅ Busca Semântica</h4>
+                        <ul>
+                            <li>Busca por significado</li>
+                            <li>"Vendas" = "Revenue" = "Receita"</li>
+                            <li>Entende contexto completo</li>
+                            <li>Resultados relevantes</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RAG -->
+        <div class="concept-card">
+            <h2><span class="emoji">🔗</span>RAG (Retrieval-Augmented Generation)</h2>
+            
+            <div class="technical-box">
+                <h3>📋 Definição Técnica</h3>
+                <p><strong>RAG</strong> combina retrieval (busca) com generation (geração) para melhorar LLMs com conhecimento específico. O sistema busca documentos relevantes em tempo real e os inclui no contexto do prompt, permitindo respostas mais precisas e atualizadas.</p>
+                
+                <h4 style="margin-top: 15px;">🔧 RAG no nosso pipeline:</h4>
+                <ul style="margin-left: 20px;">
+                    <li><strong>Query</strong>: Dados de entrada são analisados</li>
+                    <li><strong>Retrieval</strong>: Weaviate busca documentos similares históricos</li>
+                    <li><strong>Context</strong>: Documentos relevantes são incluídos no prompt</li>
+                    <li><strong>Generation</strong>: LLM gera summary com contexto enriquecido</li>
+                </ul>
+            </div>
+            
+            <div class="analogy-box">
+                <h3>💡 Analogia: O Assessor com Memória</h3>
+                <p>Imagine um assessor executivo que:</p>
+                <ul style="margin-left: 20px;">
+                    <li>📊 <strong>Recebe dados atuais</strong> - vendas deste mês</li>
+                    <li>🔍 <strong>Consulta histórico instantaneamente</strong> - "como foi o ano passado?"</li>
+                    <li>🧠 <strong>Lembra de contextos relevantes</strong> - "aquela campanha similar"</li>
+                    <li>📋 <strong>Cria relatório com perspectiva</strong> - comparando com tendências</li>
+                </ul>
+                <p style="margin-top: 15px;">RAG é o que permite ao LLM ter essa "memória empresarial" e criar resumos com contexto histórico.</p>
+            </div>
+
+            <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <h3>🎯 Por que RAG é Crucial para Business?</h3>
+                <div class="comparison-grid">
+                    <div class="comparison-item" style="border-top: 3px solid #e74c3c;">
+                        <h4>❌ LLM Puro</h4>
+                        <ul>
+                            <li>Conhecimento até data de treino</li>
+                            <li>Sem dados específicos da empresa</li>
+                            <li>Respostas genéricas</li>
+                            <li>Pode "alucinar" informações</li>
+                        </ul>
+                    </div>
+                    <div class="comparison-item" style="border-top: 3px solid #00b894;">
+                        <h4>✅ LLM + RAG</h4>
+                        <ul>
+                            <li>Conhecimento atual e específico</li>
+                            <li>Dados reais da empresa</li>
+                            <li>Respostas contextualizadas</li>
+                            <li>Baseado em fatos verificáveis</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workflow Orchestration -->
+        <div class="concept-card">
+            <h2><span class="emoji">⚙️</span>Workflow Orchestration</h2>
+            
+            <div class="technical-box">
+                <h3>📋 Definição Técnica</h3>
+                <p><strong>Workflow Orchestration</strong> coordena sequências complexas de tarefas de ML/dados usando DAGs (Directed Acyclic Graphs). Oferece scheduling, monitoramento, retry logic e paralelização para pipelines de produção.</p>
+                
+                <h4 style="margin-top: 15px;">🔧 Flyte no nosso projeto:</h4>
+                <ul style="margin-left: 20px;">
+                    <li><strong>@task</strong>: Funções atômicas (parse_csv, call_llm, evaluate)</li>
+                    <li><strong>@workflow</strong>: Orquestração do pipeline completo</li>
+                    <li><strong>Type Safety</strong>: Validação de tipos entre tasks</li>
+                    <li><strong>Versioning</strong>: Controle de versões de workflows</li>
+                </ul>
+            </div>
+            
+            <div class="analogy-box">
+                <h3>💡 Analogia: O Chef de Cozinha</h3>
+                <p>Imagine um chef que coordena uma cozinha complexa:</p>
+                <ul style="margin-left: 20px;">
+                    <li>📋 <strong>Receita clara</strong> - passos definidos e ordenados</li>
+                    <li>👥 <strong>Coordena equipe</strong> - cada um faz sua parte</li>
+                    <li>⏰ <strong>Timing perfeito</strong> - tudo pronto no momento certo</li>
+                    <li>🔄 <strong>Se algo der errado</strong> - refaz automaticamente</li>
+                </ul>
+                <p style="margin-top: 15px;">Flyte é esse "chef" que garante que nosso pipeline de IA funcione perfeitamente, mesmo com falhas.</p>
+            </div>
+        </div>
+
+        <!-- MCP Architecture -->
+        <div class="concept-card">
+            <h2><span class="emoji">🏗️</span>MCP (Microservice Component Platform)</h2>
+            
+            <div class="technical-box">
+                <h3>📋 Definição Técnica</h3>
+                <p><strong>MCP Architecture</strong> é um padrão de design que divide sistemas complexos de IA em serviços especializados e independentes. Cada MCP (Microservice Component Platform) é otimizado para uma função específica, permitindo escalabilidade independente e especialização de domínio.</p>
+                
+                <h4 style="margin-top: 15px;">🔧 MCPs no nosso projeto:</h4>
+                <ul style="margin-left: 20px;">
+                    <li><strong>Data Processor MCP</strong>: Parsing especializado para 10 tipos de dados empresariais</li>
+                    <li><strong>RAG Context MCP</strong>: Busca semântica e contexto histórico via Weaviate</li>
+                    <li><strong>LLM Summarizer MCP</strong>: Engine de sumarização com prompting específico</li>
+                    <li><strong>Quality Evaluator MCP</strong>: Avaliação automatizada de qualidade</li>
+                    <li><strong>API Gateway MCP</strong>: Orquestração e coordenação entre serviços</li>
+                </ul>
+            </div>
+            
+            <div class="analogy-box">
+                <h3>💡 Analogia: A Fábrica Especializada</h3>
+                <p>Imagine uma fábrica moderna onde cada setor é especializado:</p>
+                <ul style="margin-left: 20px;">
+                    <li>🏭 <strong>Estações independentes</strong> - cada uma faz uma coisa muito bem</li>
+                    <li>⚖️ <strong>Escalam separadamente</strong> - mais máquinas onde há mais demanda</li>
+                    <li>🔧 <strong>Tecnologia específica</strong> - ferramentas otimizadas para cada função</li>
+                    <li>📡 <strong>Comunicação coordenada</strong> - linha de produção sincronizada</li>
+                    <li>🛡️ <strong>Tolerância a falhas</strong> - se uma quebra, outras continuam</li>
+                </ul>
+                <p style="margin-top: 15px;">MCPs são essas "estações especializadas" que fazem nosso sistema de IA mais eficiente e confiável.</p>
+            </div>
+
+            <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <h3>🚀 Benefícios da Arquitetura MCP</h3>
+                <div class="comparison-grid">
+                    <div class="comparison-item" style="border-top: 3px solid #00b894;">
+                        <h4>📈 Escalabilidade</h4>
+                        <p>GPU para LLM, CPU para parsing - recursos otimizados por função</p>
+                    </div>
+                    <div class="comparison-item" style="border-top: 3px solid #74b9ff;">
+                        <h4>🎯 Especialização</h4>
+                        <p>Cada MCP otimizado para tipos específicos de dados empresariais</p>
+                    </div>
+                    <div class="comparison-item" style="border-top: 3px solid #fdcb6e;">
+                        <h4>🛡️ Confiabilidade</h4>
+                        <p>Falhas isoladas, circuit breakers, degradação graceful</p>
+                    </div>
+                    <div class="comparison-item" style="border-top: 3px solid #e17055;">
+                        <h4>⚡ Performance</h4>
+                        <p>gRPC para comunicação, caching por serviço, load balancing</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Executive Summarization -->
+        <div class="concept-card">
+            <h2><span class="emoji">📊</span>Executive Summarization</h2>
+            
+            <div class="technical-box">
+                <h3>📋 Definição Técnica</h3>
+                <p><strong>Executive Summarization</strong> é o processo de extrair insights acionáveis de dados estruturados, formatados para tomada de decisão executiva. Requer compreensão de métricas de negócio, contexto setorial e linguagem gerencial.</p>
+                
+                <h4 style="margin-top: 15px;">🔧 No nosso sistema:</h4>
+                <ul style="margin-left: 20px;">
+                    <li><strong>Input Processing</strong>: CSV/JSON → structured data objects</li>
+                    <li><strong>Business Context</strong>: Identificação de KPIs, trends, anomalies</li>
+                    <li><strong>Prompt Engineering</strong>: Templates específicos para diferentes tipos de relatório</li>
+                    <li><strong>Quality Assessment</strong>: Validação automática de clarity, completeness, actionability</li>
+                </ul>
+            </div>
+            
+            <div class="analogy-box">
+                <h3>💡 Analogia: O Tradutor Executivo</h3>
+                <p>Imagine um tradutor especializado que:</p>
+                <ul style="margin-left: 20px;">
+                    <li>📊 <strong>Pega planilhas complexas</strong> - dados brutos e confusos</li>
+                    <li>🧠 <strong>Entende o negócio</strong> - sabe o que importa para gestores</li>
+                    <li>📝 <strong>Fala linguagem C-level</strong> - direto, claro, acionável</li>
+                    <li>🎯 <strong>Foca no que importa</strong> - insights que levam a decisões</li>
+                </ul>
+                <p style="margin-top: 15px;">Nosso sistema é esse "tradutor" que transforma números em narrativas estratégicas.</p>
+            </div>
+
+            <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <h3>🎯 Características de um Bom Resumo Executivo</h3>
+                <div class="comparison-grid">
+                    <div class="comparison-item" style="border-top: 3px solid #00b894;">
+                        <h4>✅ Clarity (Clareza)</h4>
+                        <p>Linguagem simples, estrutura lógica, sem jargão técnico desnecessário</p>
+                    </div>
+                    <div class="comparison-item" style="border-top: 3px solid #74b9ff;">
+                        <h4>✅ Completeness (Completude)</h4>
+                        <p>Cobre todos os pontos importantes, contexto adequado, dados de suporte</p>
+                    </div>
+                    <div class="comparison-item" style="border-top: 3px solid #fdcb6e;">
+                        <h4>✅ Actionability (Acionabilidade)</h4>
+                        <p>Insights que levam a decisões, próximos passos claros, recomendações</p>
+                    </div>
+                    <div class="comparison-item" style="border-top: 3px solid #e17055;">
+                        <h4>✅ Timeliness (Pontualidade)</h4>
+                        <p>Informação atual, tendências relevantes, contexto temporal apropriado</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pipeline Integrado -->
+        <div class="concept-card">
+            <h2><span class="emoji">🔄</span>Pipeline Integrado - Como Tudo Funciona Junto</h2>
+            
+            <div style="background: white; padding: 25px; border-radius: 10px; margin: 20px 0;">
+                <h3>🎯 Fluxo Completo do Sistema</h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin: 25px 0; text-align: center;">
+                    <div style="background: #74b9ff; color: white; padding: 20px; border-radius: 10px;">
+                        <div style="font-size: 2em;">📁</div>
+                        <strong>Upload</strong><br>
+                        <small>CSV/JSON via FastAPI</small>
+                    </div>
+                    <div style="background: #00b894; color: white; padding: 20px; border-radius: 10px;">
+                        <div style="font-size: 2em;">🔍</div>
+                        <strong>Parse + RAG</strong><br>
+                        <small>Estrutura dados + busca contexto</small>
+                    </div>
+                    <div style="background: #fdcb6e; color: #2d3436; padding: 20px; border-radius: 10px;">
+                        <div style="font-size: 2em;">🧠</div>
+                        <strong>LLM</strong><br>
+                        <small>Gera resumo inteligente</small>
+                    </div>
+                    <div style="background: #e17055; color: white; padding: 20px; border-radius: 10px;">
+                        <div style="font-size: 2em;">✅</div>
+                        <strong>Quality</strong><br>
+                        <small>Avalia e refina</small>
+                    </div>
+                    <div style="background: #a29bfe; color: white; padding: 20px; border-radius: 10px;">
+                        <div style="font-size: 2em;">📋</div>
+                        <strong>Output</strong><br>
+                        <small>Summary executivo</small>
+                    </div>
+                </div>
+                
+                <h4>🔧 Coordenação por Flyte:</h4>
+                <ul style="margin-left: 20px;">
+                    <li><strong>Orchestration</strong>: Cada step é uma task independente</li>
+                    <li><strong>Error Handling</strong>: Retry automático em falhas</li>
+                    <li><strong>Monitoring</strong>: Dashboard em tempo real</li>
+                    <li><strong>Scaling</strong>: Processamento paralelo quando necessário</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; margin-top: 40px; padding: 25px; background: #6c5ce7; color: white; border-radius: 15px;">
+            <h2>🧠 Inteligência Artificial para Negócios</h2>
+            <p style="font-size: 1.1em; margin-top: 15px;">
+                <strong>Combinando o melhor da IA moderna</strong> para transformar dados em decisões inteligentes<br>
+                LLMs + Vector Search + RAG + Orchestration = Executive Intelligence
+            </p>
+            <p style="margin-top: 15px; font-style: italic;">
+                "A verdadeira IA não substitui humanos - amplifica sua capacidade de decisão" 🚀
+            </p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Guia de Setup - LLM Knowledge Summarizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .step-card {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 25px 0;
+            border-left: 5px solid #00b894;
+        }
+        
+        .code-block {
+            background: #2d3436;
+            color: #ddd;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        
+        .success-block {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            margin: 10px 0;
+        }
+        
+        .warning-block {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin: 10px 0;
+        }
+        
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .service-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border-top: 4px solid #74b9ff;
+        }
+        
+        .back-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #636e72 0%, #2d3436 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        h1 { color: white; font-size: 2.5em; margin-bottom: 15px; }
+        h2 { color: #2d3436; font-size: 2em; margin-bottom: 20px; }
+        h3 { color: #636e72; font-size: 1.4em; margin-bottom: 15px; }
+        
+        .emoji { font-size: 1.5em; margin-right: 10px; }
+        
+        @media (max-width: 768px) {
+            .container { margin: 10px; padding: 15px; }
+            .service-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../index.html" class="back-btn">← Voltar para Início</a>
+        
+        <div class="header">
+            <h1>🚀 Guia de Setup</h1>
+            <p style="font-size: 1.2em;"><strong>LLM Knowledge Summarizer</strong></p>
+            <p>Do zero ao funcionando em 5 minutos</p>
+        </div>
+
+        <!-- Pré-requisitos -->
+        <div class="step-card">
+            <h2><span class="emoji">📋</span>Pré-requisitos</h2>
+            <p>Antes de começar, certifique-se de ter instalado:</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin: 20px 0;">
+                <div style="background: white; padding: 20px; border-radius: 10px; border-top: 3px solid #74b9ff;">
+                    <h3>🐍 Python 3.11+</h3>
+                    <p>Linguagem base do projeto</p>
+                    <div class="code-block">python --version</div>
+                    <p><small>Deve retornar 3.11.x ou superior</small></p>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px; border-top: 3px solid #e17055;">
+                    <h3>📦 Poetry</h3>
+                    <p>Gerenciador de dependências</p>
+                    <div class="code-block">poetry --version</div>
+                    <p><small>Para instalar: <code>pip install poetry</code></small></p>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px; border-top: 3px solid #00b894;">
+                    <h3>🐳 Docker</h3>
+                    <p>Containers para serviços</p>
+                    <div class="code-block">docker --version</div>
+                    <p><small>Baixe em: <a href="https://docker.com">docker.com</a></small></p>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px; border-top: 3px solid #fdcb6e;">
+                    <h3>📁 Git</h3>
+                    <p>Controle de versão</p>
+                    <div class="code-block">git --version</div>
+                    <p><small>Para clonar o repositório</small></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Passo 1: Clone -->
+        <div class="step-card">
+            <h2><span class="emoji">1️⃣</span>Clone do Projeto</h2>
+            
+            <div class="code-block">
+# Clone o repositório
+git clone &lt;repository-url&gt;
+cd naja_project
+
+# Verifique a estrutura
+ls -la
+            </div>
+            
+            <div class="success-block">
+                <strong>✅ Sucesso:</strong> Você deve ver pastas como <code>app/</code>, <code>workflows/</code>, <code>docs/</code>, etc.
+            </div>
+        </div>
+
+        <!-- Passo 2: Dependências -->
+        <div class="step-card">
+            <h2><span class="emoji">2️⃣</span>Instalação de Dependências</h2>
+            
+            <div class="code-block">
+# Instale as dependências do projeto
+poetry install
+
+# Ative o ambiente virtual
+poetry shell
+
+# Verifique se tudo foi instalado
+poetry show
+            </div>
+            
+            <div class="success-block">
+                <strong>✅ Sucesso:</strong> Deve mostrar ~18 packages instalados, incluindo FastAPI, Weaviate, Flyte, etc.
+            </div>
+            
+            <div class="warning-block">
+                <strong>⚠️ Problemas Comuns:</strong>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Se der erro de Python version: verifique se está usando 3.11+</li>
+                    <li>Se der timeout: tente <code>poetry install --no-cache</code></li>
+                    <li>No Windows: pode precisar executar como Administrador</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Passo 3: Serviços Docker -->
+        <div class="step-card">
+            <h2><span class="emoji">3️⃣</span>Iniciar Serviços (Docker)</h2>
+            
+            <div class="code-block">
+# Inicie Weaviate e Flyte
+docker-compose up -d
+
+# Verifique se os containers estão rodando
+docker-compose ps
+            </div>
+            
+            <div class="success-block">
+                <strong>✅ Sucesso:</strong> Deve mostrar containers "weaviate" e "flyte" com status "Up"
+            </div>
+            
+            <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <h3>🔧 Serviços que sobem automaticamente:</h3>
+                <div class="service-grid">
+                    <div class="service-card">
+                        <h4>🧠 Weaviate</h4>
+                        <p><strong>Porta:</strong> 8080</p>
+                        <p><strong>Função:</strong> Vector Database</p>
+                        <p><small>Interface GraphQL para consultas</small></p>
+                    </div>
+                    
+                    <div class="service-card">
+                        <h4>⚙️ Flyte</h4>
+                        <p><strong>Porta:</strong> 30081</p>
+                        <p><strong>Função:</strong> ML Orchestration</p>
+                        <p><small>Console para workflows</small></p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="warning-block">
+                <strong>⚠️ Problema com Portas:</strong> Se as portas 8080 ou 30081 estiverem ocupadas, edite o <code>docker-compose.yml</code> para usar outras portas.
+            </div>
+        </div>
+
+        <!-- Passo 4: Aplicação -->
+        <div class="step-card">
+            <h2><span class="emoji">4️⃣</span>Executar a Aplicação</h2>
+            
+            <div class="code-block">
+# Execute o servidor FastAPI
+poetry run uvicorn app.main:app --reload --port 8001
+
+# Ou usando o script direto
+python -m uvicorn app.main:app --reload --port 8001
+            </div>
+            
+            <div class="success-block">
+                <strong>✅ Sucesso:</strong> Deve aparecer "Uvicorn running on http://127.0.0.1:8001"
+            </div>
+        </div>
+
+        <!-- Passo 5: Validação -->
+        <div class="step-card">
+            <h2><span class="emoji">5️⃣</span>Validação do Sistema</h2>
+            
+            <p>Agora teste se tudo está funcionando:</p>
+            
+            <div class="service-grid">
+                <div class="service-card">
+                    <h4>🏠 Aplicação Principal</h4>
+                    <p><strong>URL:</strong> <a href="http://localhost:8001" target="_blank">http://localhost:8001</a></p>
+                    <p>Deve mostrar "LLM Knowledge Summarizer"</p>
+                </div>
+                
+                <div class="service-card">
+                    <h4>📖 API Docs</h4>
+                    <p><strong>URL:</strong> <a href="http://localhost:8001/docs" target="_blank">http://localhost:8001/docs</a></p>
+                    <p>Swagger UI com todos os endpoints</p>
+                </div>
+                
+                <div class="service-card">
+                    <h4>🧠 Weaviate</h4>
+                    <p><strong>URL:</strong> <a href="http://localhost:8080" target="_blank">http://localhost:8080</a></p>
+                    <p>Interface do Vector Database</p>
+                </div>
+                
+                <div class="service-card">
+                    <h4>⚙️ Flyte Console</h4>
+                    <p><strong>URL:</strong> <a href="http://localhost:30081" target="_blank">http://localhost:30081</a></p>
+                    <p>Dashboard de workflows ML</p>
+                </div>
+            </div>
+            
+            <div class="code-block">
+# Teste automatizado completo
+python scripts/validate_project.py
+
+# Ou execute testes unitários
+poetry run pytest
+            </div>
+            
+            <div class="success-block">
+                <strong>✅ Tudo funcionando:</strong> Se todos os links abrirem e os testes passarem, o sistema está pronto!
+            </div>
+        </div>
+
+        <!-- Comandos Úteis -->
+        <div class="step-card">
+            <h2><span class="emoji">🔧</span>Comandos Úteis para Desenvolvimento</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+                <div>
+                    <h3>🧪 Testes e Qualidade</h3>
+                    <div class="code-block">
+# Testes
+poetry run pytest
+
+# Formatação
+poetry run black .
+
+# Organizar imports
+poetry run isort .
+
+# Type checking
+poetry run mypy .
+                    </div>
+                </div>
+                
+                <div>
+                    <h3>🐳 Docker Management</h3>
+                    <div class="code-block">
+# Parar serviços
+docker-compose down
+
+# Restart serviços
+docker-compose restart
+
+# Ver logs
+docker-compose logs weaviate
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 25px;">
+                <h3>📊 Monitoramento</h3>
+                <div class="code-block">
+# Status dos serviços
+docker-compose ps
+
+# Usar APIs
+curl http://localhost:8001/
+curl http://localhost:8080/v1/meta
+
+# Logs da aplicação
+poetry run uvicorn app.main:app --log-level debug
+                </div>
+            </div>
+        </div>
+
+        <!-- Troubleshooting -->
+        <div class="step-card">
+            <h2><span class="emoji">🔍</span>Troubleshooting</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr; gap: 20px;">
+                <div style="background: white; padding: 20px; border-radius: 10px; border-left: 4px solid #e74c3c;">
+                    <h3>❌ Problema: Porta já está em uso</h3>
+                    <div class="code-block">
+# Para FastAPI (se 8001 ocupada)
+uvicorn app.main:app --reload --port 8002
+
+# Para Docker (edite docker-compose.yml)
+ports:
+  - "8081:8080"  # Weaviate na 8081
+                    </div>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px; border-left: 4px solid #f39c12;">
+                    <h3>⚠️ Problema: Docker não inicia</h3>
+                    <div class="code-block">
+# Verifique se Docker está rodando
+docker info
+
+# Reinicie Docker
+# Windows: Docker Desktop
+# Linux: sudo systemctl restart docker
+                    </div>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px; border-left: 4px solid #3498db;">
+                    <h3>💡 Problema: Dependências não instalam</h3>
+                    <div class="code-block">
+# Limpe cache do Poetry
+poetry cache clear pypi --all
+
+# Reinstale
+poetry install --no-cache
+
+# Ou use pip diretamente
+pip install -r requirements.txt
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Próximos Passos -->
+        <div class="step-card">
+            <h2><span class="emoji">🎯</span>Próximos Passos</h2>
+            
+            <p style="font-size: 1.1em; margin-bottom: 20px;">
+                Com o sistema funcionando, você pode:
+            </p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                <div style="background: white; padding: 20px; border-radius: 10px; border-top: 3px solid #74b9ff;">
+                    <h4>📖 Explorar Documentação</h4>
+                    <p>Entenda como o sistema funciona e os conceitos de IA envolvidos</p>
+                    <a href="../concepts/ai_fundamentals.html" style="color: #74b9ff;">Ver Conceitos →</a>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px; border-top: 3px solid #00b894;">
+                    <h4>🧪 Testar APIs</h4>
+                    <p>Explore os endpoints disponíveis no Swagger UI</p>
+                    <a href="http://localhost:8001/docs" style="color: #00b894;">Abrir Swagger →</a>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px; border-top: 3px solid #fdcb6e;">
+                    <h4>⚙️ Desenvolvimento</h4>
+                    <p>Contribua com o projeto ou personalize para suas necessidades</p>
+                    <a href="../guides/architecture_deep_dive.html" style="color: #fdcb6e;">Ver Arquitetura →</a>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px; border-top: 3px solid #e17055;">
+                    <h4>🚀 Implementar IA</h4>
+                    <p>Aguarde a Fase 2 com implementação completa dos algoritmos</p>
+                    <span style="color: #636e72;">Em desenvolvimento...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; margin-top: 40px; padding: 25px; background: #00b894; color: white; border-radius: 15px;">
+            <h2>🎉 Sistema Pronto para Uso!</h2>
+            <p style="font-size: 1.1em; margin-top: 15px;">
+                <strong>Infraestrutura completa e validada</strong> - Todas as tecnologias integradas<br>
+                FastAPI + Weaviate + Flyte + gRPC funcionando em harmonia
+            </p>
+            <p style="margin-top: 15px; font-style: italic;">
+                "O primeiro passo para construir o futuro é ter uma base sólida" 🏗️
+            </p>
+        </div>
+    </div>
+</body>
+</html>

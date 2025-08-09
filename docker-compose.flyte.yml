@@ -1,0 +1,42 @@
+
+version: '3.8'
+
+services:
+  # Flyte Sandbox - includes all Flyte components
+  flyte-sandbox:
+    image: cr.flyte.org/flyteorg/flyte-sandbox:latest
+    ports:
+      - "30081:30081"  # Flyte Admin API and Console
+      - "30082:30082"  # Flyte Propeller
+      - "30084:30084"  # Flyte DataCatalog
+    environment:
+      - FLYTE_DEV=true
+      - FLYTE_TEST=true
+    volumes:
+      - flyte_data:/var/lib/flyte
+      - ./workflows:/root/workflows
+    networks:
+      - flyte-network
+
+  # MinIO for object storage
+  minio:
+    image: minio/minio:latest
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minio
+      - MINIO_ROOT_PASSWORD=miniostorage
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - flyte-network
+
+volumes:
+  flyte_data:
+  minio_data:
+
+networks:
+  flyte-network:
+    driver: bridge

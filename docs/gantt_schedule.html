@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Knowledge Summarizer - Development Schedule</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8fafc;
+            color: #334155;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 600;
+        }
+
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .gantt-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        .timeline-header {
+            display: grid;
+            grid-template-columns: 400px repeat(15, 80px);
+            gap: 1px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .timeline-header .task-column {
+            background: #e2e8f0;
+            padding: 12px 8px;
+            text-align: center;
+            border-radius: 6px;
+        }
+
+        .timeline-header .day-column {
+            background: #e2e8f0;
+            padding: 12px 4px;
+            text-align: center;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+        .gantt-row {
+            display: grid;
+            grid-template-columns: 400px repeat(15, 80px);
+            gap: 1px;
+            margin-bottom: 2px;
+            align-items: center;
+        }
+
+        .task-name {
+            background: #f1f5f9;
+            padding: 12px;
+            font-weight: 500;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            line-height: 1.3;
+        }
+
+        .phase-header {
+            background: #3b82f6;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .task-bar {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .phase-1 { background: linear-gradient(90deg, #ef4444, #dc2626); }
+        .phase-2 { background: linear-gradient(90deg, #f59e0b, #d97706); }
+        .phase-3 { background: linear-gradient(90deg, #10b981, #059669); }
+        .phase-4 { background: linear-gradient(90deg, #3b82f6, #2563eb); }
+        .phase-5 { background: linear-gradient(90deg, #8b5cf6, #7c3aed); }
+        .phase-6 { background: linear-gradient(90deg, #06b6d4, #0891b2); }
+        .phase-7 { background: linear-gradient(90deg, #84cc16, #65a30d); }
+        .phase-8 { background: linear-gradient(90deg, #f43f5e, #e11d48); }
+        .phase-9 { background: linear-gradient(90deg, #6366f1, #4f46e5); }
+
+        .empty-cell {
+            height: 40px;
+            background: transparent;
+        }
+
+        .summary {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .summary h3 {
+            margin: 0 0 15px 0;
+            color: #1e40af;
+            font-size: 1.3rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .summary-item h4 {
+            margin: 0 0 8px 0;
+            color: #374151;
+            font-size: 1rem;
+        }
+
+        .summary-item p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 1200px) {
+            .timeline-header {
+                grid-template-columns: 300px repeat(15, 60px);
+            }
+            .gantt-row {
+                grid-template-columns: 300px repeat(15, 60px);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>LLM Knowledge Summarizer</h1>
+            <p>Development Schedule & Gantt Chart | Total Estimated: 123 hours (~3.1 weeks full-time)</p>
+        </div>
+
+        <div class="gantt-container">
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color phase-1"></div>
+                    <span>Phase 1: Initial Setup & Infrastructure</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color phase-2"></div>
+                    <span>Phase 2: MCP Architecture Setup</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color phase-3"></div>
+                    <span>Phase 3: Data Ingestion & Parsing</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color phase-4"></div>
+                    <span>Phase 4: LLM Summarization (Phi-4)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color phase-5"></div>
+                    <span>Phase 5: RAG with Weaviate</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color phase-6"></div>
+                    <span>Phase 6: Automated Evaluation</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color phase-7"></div>
+                    <span>Phase 7: API & Execution System</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color phase-8"></div>
+                    <span>Phase 8: MLOps & Maintenance</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color phase-9"></div>
+                    <span>Phase 9: Final Refinement & Testing</span>
+                </div>
+            </div>
+
+            <div class="timeline-header">
+                <div class="task-column">Task / Phase</div>
+                <div class="day-column">Day 1</div>
+                <div class="day-column">Day 2</div>
+                <div class="day-column">Day 3</div>
+                <div class="day-column">Day 4</div>
+                <div class="day-column">Day 5</div>
+                <div class="day-column">Day 6</div>
+                <div class="day-column">Day 7</div>
+                <div class="day-column">Day 8</div>
+                <div class="day-column">Day 9</div>
+                <div class="day-column">Day 10</div>
+                <div class="day-column">Day 11</div>
+                <div class="day-column">Day 12</div>
+                <div class="day-column">Day 13</div>
+                <div class="day-column">Day 14</div>
+                <div class="day-column">Day 15</div>
+            </div>
+
+            <!-- Phase 1: Initial Setup & Infrastructure (12h) -->
+            <div class="gantt-row">
+                <div class="task-name phase-header">Phase 1: Initial Setup & Infrastructure (12h)</div>
+                <div class="task-bar phase-1">Setup</div>
+                <div class="task-bar phase-1">Config</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">1.1: Initialize FastAPI with modular structure (2h)</div>
+                <div class="task-bar phase-1">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">1.2: Setup pyproject.toml, makefile, scripts (1h)</div>
+                <div class="task-bar phase-1">1h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">1.3: Setup basic Flyte local (sandbox) + plugin (2h)</div>
+                <div class="task-bar phase-1">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">1.4: Setup Weaviate + create initial vector schema (2h)</div>
+                <div class="task-bar phase-1">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">1.5: Configure gRPC proto + minimal service (2h)</div>
+                <div class="task-bar phase-1">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">1.6: Initial MLOps repository setup (3h)</div>
+                <div class="task-bar phase-1">3h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+
+            <!-- Phase 2: MCP Architecture Setup (8h) -->
+            <div class="gantt-row">
+                <div class="task-name phase-header">Phase 2: MCP Architecture Setup (8h)</div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-2">MCP</div>
+                <div class="task-bar phase-2">Setup</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">2.1: Design MCP service interfaces & gRPC contracts (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-2">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">2.2: Implement Data Processor MCP foundation (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-2">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">2.3: Setup API Gateway MCP with service discovery (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-2">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">✅ 2.4: Docker containers & service mesh configuration (2h) - COMPLETED</div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-2" style="opacity: 0.7;">✅ 2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+
+            <!-- Phase 3: Data Ingestion & Parsing (10h) -->
+            <div class="gantt-row">
+                <div class="task-name phase-header">Phase 3: Data Ingestion & Parsing (10h)</div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-3">Parsing</div>
+                <div class="task-bar phase-3">Pipeline</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">3.1: Create /upload endpoint in FastAPI (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-3">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">3.2: CSV validation and parsing (pydantic + pandas) (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-3">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">3.3: Serialization for Flyte pipeline input (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-3">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">3.4: Flyte task for structured data storage (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-3">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">3.5: Tests + real business input mock (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-3">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+
+            <!-- Phase 4: LLM Summarization (18h) -->
+            <div class="gantt-row">
+                <div class="task-name phase-header">Phase 4: LLM Summarization with Phi-4 (18h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-4">LLM</div>
+                <div class="task-bar phase-4">LoRA</div>
+                <div class="task-bar phase-4">Pipeline</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">4.1: Dynamic prompt design with variables (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-4">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">4.2: Integration with Phi-4 via Hugging Face (4h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-4">4h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">4.3: Adapt Phi-4 with LoRA for executive style (6h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-4">6h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">4.4: Create Flyte task for summary inference (3h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-4">3h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">4.5: End-to-end pipeline: CSV → LLM → JSON summary (3h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-4">3h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+
+            <!-- Phase 5: RAG with Weaviate (16h) -->
+            <div class="gantt-row">
+                <div class="task-name phase-header">Phase 5: RAG with Weaviate and Context (16h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-5">RAG</div>
+                <div class="task-bar phase-5">Vector</div>
+                <div class="task-bar phase-5">Context</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">5.1: Create context base (support documents) (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-5">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">5.2: Vectorization with Hugging Face embeddings (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-5">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">5.3: Schema definition and indexing with Weaviate (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-5">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">5.4: Integration with LangChain or LlamaIndex (4h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-5">4h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">5.5: Inference pipeline with context (Flyte DAG) (4h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-5">4h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">5.6: Precision and relevance tests (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-5">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+
+            <!-- Phase 6: Automated Evaluation (14h) -->
+            <div class="gantt-row">
+                <div class="task-name phase-header">Phase 6: Automated Summary Evaluation (14h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-6">Eval</div>
+                <div class="task-bar phase-6">Model</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">6.1: Define evaluation criteria (clarity, accuracy) (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-6">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">6.2: Create auxiliary evaluation model (4h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-6">4h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">6.3: Evaluation pipeline in Flyte (summary → score) (4h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-6">4h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">6.4: /evaluate endpoint (score query) (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-6">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">6.5: Result persistence for reuse and analysis (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-6">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+
+            <!-- Phase 7: API & Execution System (18h) -->
+            <div class="gantt-row">
+                <div class="task-name phase-header">Phase 7: API and Execution System (18h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-7">API</div>
+                <div class="task-bar phase-7">System</div>
+                <div class="task-bar phase-7">Tests</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">7.1: /summarize endpoint for complete job (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-7">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">7.2: /status/{job_id} endpoint for progress query (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-7">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">7.3: /result/{job_id} endpoint for final result (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-7">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">7.4: REST ↔ gRPC ↔ Flyte integration (6h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-7">6h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">7.5: Error handling, retries, intelligent timeout (4h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-7">4h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">7.6: Tests and validation with real data (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-7">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+
+            <!-- Phase 8: MLOps & Maintenance (15h) -->
+            <div class="gantt-row">
+                <div class="task-name phase-header">Phase 8: MLOps and Maintenance (15h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-8">MLOps</div>
+                <div class="task-bar phase-8">Deploy</div>
+                <div class="task-bar phase-8">Monitor</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">8.1: Model versioning with tags + registry (3h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-8">3h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">8.2: Automated deployment of fine-tuned models (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-8">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">8.3: Logging and Flyte execution traceability (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-8">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">8.4: Basic monitoring (error logs, fallback) (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-8">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">8.5: Cleanup, audit and reprocessing scripts (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-8">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">8.6: Technical documentation of modules (4h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-8">4h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+
+            <!-- Phase 9: Final Refinement & Testing (12h) -->
+            <div class="gantt-row">
+                <div class="task-name phase-header">Phase 9: Final Refinement and Business Testing (12h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-9">Testing</div>
+                <div class="task-bar phase-9">Tuning</div>
+                <div class="task-bar phase-9">Final</div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">9.1: Run scenarios with multiple real datasets (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-9">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">9.2: Tune prompts and LoRA hyperparameters (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-9">2h</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">9.3: Performance tests with large files (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-9">2h</div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">9.4: Business criteria summary validation (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-9">2h</div>
+                <div class="empty-cell"></div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">9.5: External system API tests (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-9">2h</div>
+            </div>
+            <div class="gantt-row">
+                <div class="task-name">9.6: API UX refinement and error messages (2h)</div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="empty-cell"></div>
+                <div class="task-bar phase-9">2h</div>
+            </div>
+        </div>
+
+        <div class="summary">
+            <h3>Project Summary</h3>
+            <p>This comprehensive development schedule outlines the complete implementation of the LLM Knowledge Summarizer system, from initial infrastructure setup to final business validation.</p>
+            
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <h4>Total Duration</h4>
+                    <p>125 hours (~3 weeks full-time or 6 weeks part-time)</p>
+                </div>
+                <div class="summary-item">
+                    <h4>Development Phases</h4>
+                    <p>8 major phases with 42 specific tasks</p>
+                </div>
+                <div class="summary-item">
+                    <h4>Core Technologies</h4>
+                    <p>PyTorch, Hugging Face, FastAPI, Flyte, Weaviate, gRPC</p>
+                </div>
+                <div class="summary-item">
+                    <h4>Key Deliverables</h4>
+                    <p>Enterprise-ready AI system with MLOps pipeline</p>
+                </div>
+                <div class="summary-item">
+                    <h4>Quality Assurance</h4>
+                    <p>Automated evaluation and continuous testing</p>
+                </div>
+                <div class="summary-item">
+                    <h4>Production Ready</h4>
+                    <p>Complete API system with monitoring and deployment</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

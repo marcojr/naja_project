@@ -1,0 +1,53 @@
+# Docker ignore file for optimized builds
+.git
+.gitignore
+README.md
+README_NEW.md
+Dockerfile*
+.dockerignore
+.pytest_cache
+.venv
+.vscode
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.env
+.env.local
+.env.*.local
+node_modules
+.npm
+logs/*
+!logs/.gitkeep
+*.log
+temp/
+.temp/
+.cache/
+dist/
+build/
+.DS_Store
+Thumbs.db
+
+# Development files
+dev-setup.py
+setup.sh
+FLYTE_SETUP.md
+docker-compose.flyte.yml
+experiments/
+lessons_learned/
+docs/
+.vscode/
+architecture_diagram.svg
+gantt_schedule.html
+phase1_validation_report.md
+context.md
+test_*.json
+*.md
+
+# Test files (keep only what's needed)
+tests/
+mcp_old/
+sample_data_gen/
+
+# Poetry cache and lock (but keep pyproject.toml)
+poetry.lock

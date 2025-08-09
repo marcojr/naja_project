@@ -1,0 +1,198 @@
+version: '3.4'
+
+services:
+  # Weaviate Vector Database
+  weaviate:
+    command:
+      - --host
+      - 0.0.0.0
+      - --port
+      - '8080'
+      - --scheme
+      - http
+    image: semitechnologies/weaviate:1.21.2
+    ports:
+      - "8080:8080"
+    restart: on-failure:0
+    environment:
+      QUERY_DEFAULTS_LIMIT: 25
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: 'true'
+      PERSISTENCE_DATA_PATH: '/var/lib/weaviate'
+      DEFAULT_VECTORIZER_MODULE: 'none'
+      ENABLE_MODULES: 'text2vec-transformers,text2vec-openai'
+      CLUSTER_HOSTNAME: 'node1'
+      TRANSFORMERS_INFERENCE_API: 'http://t2v-transformers:8080'
+    volumes:
+      - weaviate_data:/var/lib/weaviate
+    networks:
+      - mcp-network
+    depends_on:
+      - t2v-transformers
+
+  # Text2Vec Transformers for embeddings
+  t2v-transformers:
+    image: semitechnologies/transformers-inference:sentence-transformers-all-MiniLM-L6-v2
+    environment:
+      ENABLE_CUDA: '0'  # Set to '1' if you have CUDA available
+    networks:
+      - mcp-network
+
+  # MCP Services Network
+  service-registry:
+    build:
+      context: .
+      dockerfile: mcp/service_registry/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - SERVICE_PORT=8000
+      - PYTHONPATH=/app
+    networks:
+      - mcp-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  data-processor:
+    build:
+      context: .
+      dockerfile: mcp/data_processor/Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      - SERVICE_PORT=8001
+      - SERVICE_REGISTRY_HOST=service-registry
+      - SERVICE_REGISTRY_PORT=8000
+      - PYTHONPATH=/app
+    networks:
+      - mcp-network
+    depends_on:
+      service-registry:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  rag-context:
+    build:
+      context: .
+      dockerfile: mcp/rag_context/Dockerfile
+    ports:
+      - "8002:8002"
+    environment:
+      - SERVICE_PORT=8002
+      - SERVICE_REGISTRY_HOST=service-registry
+      - SERVICE_REGISTRY_PORT=8000
+      - PYTHONPATH=/app
+    networks:
+      - mcp-network
+    depends_on:
+      service-registry:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  llm-summarizer:
+    build:
+      context: .
+      dockerfile: mcp/llm_summarizer/Dockerfile
+    ports:
+      - "8003:8003"
+    environment:
+      - SERVICE_PORT=8003
+      - SERVICE_REGISTRY_HOST=service-registry
+      - SERVICE_REGISTRY_PORT=8000
+      - PYTHONPATH=/app
+    networks:
+      - mcp-network
+    depends_on:
+      service-registry:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  quality-evaluator:
+    build:
+      context: .
+      dockerfile: mcp/quality_evaluator/Dockerfile
+    ports:
+      - "8004:8004"
+    environment:
+      - SERVICE_PORT=8004
+      - SERVICE_REGISTRY_HOST=service-registry
+      - SERVICE_REGISTRY_PORT=8000
+      - PYTHONPATH=/app
+    networks:
+      - mcp-network
+    depends_on:
+      service-registry:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: mcp/api_gateway/Dockerfile
+    ports:
+      - "8005:8005"
+    environment:
+      - SERVICE_PORT=8005
+      - SERVICE_REGISTRY_HOST=service-registry
+      - SERVICE_REGISTRY_PORT=8000
+      - DATA_PROCESSOR_HOST=data-processor
+      - DATA_PROCESSOR_PORT=8001
+      - RAG_CONTEXT_HOST=rag-context
+      - RAG_CONTEXT_PORT=8002
+      - LLM_SUMMARIZER_HOST=llm-summarizer
+      - LLM_SUMMARIZER_PORT=8003
+      - QUALITY_EVALUATOR_HOST=quality-evaluator
+      - QUALITY_EVALUATOR_PORT=8004
+      - PYTHONPATH=/app
+    networks:
+      - mcp-network
+    depends_on:
+      service-registry:
+        condition: service_healthy
+      data-processor:
+        condition: service_healthy
+      rag-context:
+        condition: service_healthy
+      llm-summarizer:
+        condition: service_healthy
+      quality-evaluator:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8005/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  weaviate_data:
+
+networks:
+  mcp-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

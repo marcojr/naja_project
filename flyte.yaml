@@ -1,0 +1,33 @@
+
+admin:
+  endpoint: localhost:30081
+  insecure: true
+
+logger:
+  show-source: true
+  level: 6
+
+storage:
+  type: minio
+  connection:
+    access-key: minio
+    auth-type: accesskey
+    secret-key: miniostorage
+    disable-ssl: true
+    endpoint: http://localhost:9000
+    region: us-east-1
+
+tasks:
+  task-plugins:
+    enabled-plugins:
+      - container
+      - sidecar
+      - k8s-array
+    default-for-task-types:
+      container: container
+      sidecar: sidecar
+      container_array: k8s-array
+
+cluster:
+  endpoint: localhost:30081
+  insecure: true

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏗️ Arquitetura Deep Dive - LLM Knowledge Summarizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+            padding: 30px;
+            border-radius: 15px;
+            background: #f8f9fa;
+            border-left: 5px solid #636e72;
+        }
+        
+        .architecture-layer {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .tech-comparison {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .comparison-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border-top: 4px solid #74b9ff;
+        }
+        
+        .decision-matrix {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        
+        .decision-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .decision-table th,
+        .decision-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .decision-table th {
+            background: #636e72;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .score-excellent { background: #d4edda; color: #155724; font-weight: bold; }
+        .score-good { background: #fff3cd; color: #856404; font-weight: bold; }
+        .score-average { background: #f8d7da; color: #721c24; font-weight: bold; }
+        
+        .back-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #636e72 0%, #2d3436 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        h1 { color: white; font-size: 2.5em; margin-bottom: 15px; }
+        h2 { color: #2d3436; font-size: 2em; margin-bottom: 20px; }
+        h3 { color: #636e72; font-size: 1.4em; margin-bottom: 15px; }
+        
+        .emoji { font-size: 1.5em; margin-right: 10px; }
+        
+        @media (max-width: 768px) {
+            .container { margin: 10px; padding: 15px; }
+            .tech-comparison { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="../index.html" class="back-btn">← Voltar para Início</a>
+        
+        <div class="header">
+            <h1>🏗️ Arquitetura Deep Dive</h1>
+            <p style="font-size: 1.2em;"><strong>LLM Knowledge Summarizer</strong></p>
+            <p>Decisões arquiteturais, comparações tecnológicas e design patterns</p>
+        </div>
+
+        <!-- Visão Geral da Arquitetura -->
+        <div class="section">
+            <h2><span class="emoji">🎯</span>Visão Geral da Arquitetura</h2>
+            
+            <div class="architecture-layer" style="border-top: 4px solid #74b9ff;">
+                <h3>🌐 Arquitetura em Camadas</h3>
+                <p style="margin-bottom: 20px;">O sistema foi projetado seguindo princípios de <strong>Clean Architecture</strong> e <strong>Domain-Driven Design</strong>, com separação clara de responsabilidades.</p>
+                
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; text-align: center;">
+                    <div style="background: #74b9ff; color: white; padding: 20px; border-radius: 10px;">
+                        <div style="font-size: 2em;">🌐</div>
+                        <strong>API Layer</strong><br>
+                        <small>FastAPI + gRPC</small>
+                    </div>
+                    <div style="background: #00b894; color: white; padding: 20px; border-radius: 10px;">
+                        <div style="font-size: 2em;">⚙️</div>
+                        <strong>Business Logic</strong><br>
+                        <small>Domain Services</small>
+                    </div>
+                    <div style="background: #fdcb6e; color: #2d3436; padding: 20px; border-radius: 10px;">
+                        <div style="font-size: 2em;">🧠</div>
+                        <strong>AI Processing</strong><br>
+                        <small>LLM + RAG</small>
+                    </div>
+                    <div style="background: #e17055; color: white; padding: 20px; border-radius: 10px;">
+                        <div style="font-size: 2em;">💾</div>
+                        <strong>Data Layer</strong><br>
+                        <small>Weaviate + Files</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="architecture-layer" style="border-top: 4px solid #00b894;">
+                <h3>🔄 Fluxo de Dados Completo</h3>
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 15px 0;">
+                    <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; text-align: center; font-size: 0.9em;">
+                        <div style="background: white; padding: 15px; border-radius: 8px; border-top: 3px solid #74b9ff;">
+                            <strong>1. Upload</strong><br>
+                            FastAPI endpoint<br>
+                            <code>/upload</code>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; border-top: 3px solid #00b894;">
+                            <strong>2. Queue</strong><br>
+                            Background task<br>
+                            <code>Celery/Redis</code>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; border-top: 3px solid #fdcb6e;">
+                            <strong>3. Parse</strong><br>
+                            Data processing<br>
+                            <code>Pandas/JSON</code>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; border-top: 3px solid #a29bfe;">
+                            <strong>4. RAG</strong><br>
+                            Context retrieval<br>
+                            <code>Weaviate</code>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; border-top: 3px solid #e17055;">
+                            <strong>5. LLM</strong><br>
+                            Summarization<br>
+                            <code>GPT/Claude</code>
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; border-top: 3px solid #55a3ff;">
+                            <strong>6. Output</strong><br>
+                            Executive summary<br>
+                            <code>JSON/PDF</code>
+                        </div>
+                    </div>
+                </div>
+                
+                <p><strong>Orquestração:</strong> Todo o fluxo é coordenado pelo <strong>Flyte</strong>, que garante execução confiável, retry automático e monitoramento completo.</p>
+            </div>
+        </div>
+
+        <!-- Decisões Tecnológicas -->
+        <div class="section">
+            <h2><span class="emoji">⚖️</span>Decisões Tecnológicas e Comparações</h2>
+            
+            <!-- FastAPI vs Alternativas -->
+            <div class="architecture-layer" style="border-top: 4px solid #74b9ff;">
+                <h3>🚀 API Framework: FastAPI vs Alternativas</h3>
+                
+                <div class="decision-matrix">
+                    <table class="decision-table">
+                        <thead>
+                            <tr>
+                                <th>Critério</th>
+                                <th>FastAPI</th>
+                                <th>Flask</th>
+                                <th>Django REST</th>
+                                <th>Express.js</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Performance</strong></td>
+                                <td class="score-excellent">Excelente<br><small>~20k req/s</small></td>
+                                <td class="score-good">Boa<br><small>~10k req/s</small></td>
+                                <td class="score-average">Média<br><small>~5k req/s</small></td>
+                                <td class="score-excellent">Excelente<br><small>~25k req/s</small></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Type Safety</strong></td>
+                                <td class="score-excellent">Pydantic nativo</td>
+                                <td class="score-average">Manual/bibliotecas</td>
+                                <td class="score-good">Django Forms</td>
+                                <td class="score-good">TypeScript</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Auto Documentation</strong></td>
+                                <td class="score-excellent">Swagger automático</td>
+                                <td class="score-average">Manual</td>
+                                <td class="score-good">Django REST browsable</td>
+                                <td class="score-average">Manual</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Async Support</strong></td>
+                                <td class="score-excellent">Nativo</td>
+                                <td class="score-good">Com extensões</td>
+                                <td class="score-average">Limitado</td>
+                                <td class="score-excellent">Nativo</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Learning Curve</strong></td>
+                                <td class="score-good">Moderada</td>
+                                <td class="score-excellent">Baixa</td>
+                                <td class="score-average">Alta</td>
+                                <td class="score-good">Moderada</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ecossistema ML</strong></td>
+                                <td class="score-excellent">Otimizado</td>
+                                <td class="score-good">Bom</td>
+                                <td class="score-average">Limitado</td>
+                                <td class="score-average">Limitado</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="background: #e8f5e8; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                    <strong>🎯 Decisão: FastAPI</strong><br>
+                    Combina alta performance, type safety e documentação automática - essencial para APIs de ML em produção.
+                </div>
+            </div>
+
+            <!-- Weaviate vs Alternativas -->
+            <div class="architecture-layer" style="border-top: 4px solid #00b894;">
+                <h3>🧠 Vector Database: Weaviate vs Alternativas</h3>
+                
+                <div class="decision-matrix">
+                    <table class="decision-table">
+                        <thead>
+                            <tr>
+                                <th>Critério</th>
+                                <th>Weaviate</th>
+                                <th>Pinecone</th>
+                                <th>Chroma</th>
+                                <th>Milvus</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Self-hosted</strong></td>
+                                <td class="score-excellent">✅ Open Source</td>
+                                <td class="score-average">❌ SaaS only</td>
+                                <td class="score-excellent">✅ Open Source</td>
+                                <td class="score-excellent">✅ Open Source</td>
+                            </tr>
+                            <tr>
+                                <td><strong>GraphQL API</strong></td>
+                                <td class="score-excellent">✅ Nativo</td>
+                                <td class="score-average">❌ REST only</td>
+                                <td class="score-average">❌ REST only</td>
+                                <td class="score-average">❌ gRPC/REST</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Schema Flexibility</strong></td>
+                                <td class="score-excellent">Alta</td>
+                                <td class="score-good">Média</td>
+                                <td class="score-good">Média</td>
+                                <td class="score-excellent">Alta</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Performance</strong></td>
+                                <td class="score-excellent">HNSW otimizado</td>
+                                <td class="score-excellent">Proprietário</td>
+                                <td class="score-good">HNSW básico</td>
+                                <td class="score-excellent">Múltiplos índices</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ease of Use</strong></td>
+                                <td class="score-excellent">Docker simples</td>
+                                <td class="score-excellent">SaaS setup</td>
+                                <td class="score-excellent">pip install</td>
+                                <td class="score-average">Setup complexo</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Cost</strong></td>
+                                <td class="score-excellent">Gratuito</td>
+                                <td class="score-average">$70+/mês</td>
+                                <td class="score-excellent">Gratuito</td>
+                                <td class="score-excellent">Gratuito</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="background: #e8f5e8; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                    <strong>🎯 Decisão: Weaviate</strong><br>
+                    Open source, GraphQL nativo, easy setup com Docker, e schema flexível para dados de negócio.
+                </div>
+            </div>
+
+            <!-- Flyte vs Alternativas -->
+            <div class="architecture-layer" style="border-top: 4px solid #fdcb6e;">
+                <h3>⚙️ ML Orchestration: Flyte vs Alternativas</h3>
+                
+                <div class="decision-matrix">
+                    <table class="decision-table">
+                        <thead>
+                            <tr>
+                                <th>Critério</th>
+                                <th>Flyte</th>
+                                <th>Airflow</th>
+                                <th>Kubeflow</th>
+                                <th>Prefect</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Type Safety</strong></td>
+                                <td class="score-excellent">Python types nativo</td>
+                                <td class="score-average">Manual</td>
+                                <td class="score-average">YAML configs</td>
+                                <td class="score-good">Pydantic</td>
+                            </tr>
+                            <tr>
+                                <td><strong>ML Focus</strong></td>
+                                <td class="score-excellent">Construído para ML</td>
+                                <td class="score-average">General purpose</td>
+                                <td class="score-excellent">ML nativo</td>
+                                <td class="score-good">ML support</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Local Development</strong></td>
+                                <td class="score-excellent">Sandbox simples</td>
+                                <td class="score-good">Docker compose</td>
+                                <td class="score-average">Minikube complexo</td>
+                                <td class="score-excellent">Local server</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Versioning</strong></td>
+                                <td class="score-excellent">Automático</td>
+                                <td class="score-average">Manual</td>
+                                <td class="score-good">Git-based</td>
+                                <td class="score-good">Built-in</td>
+                            </tr>
+                            <tr>
+                                <td><strong>UI/UX</strong></td>
+                                <td class="score-excellent">Moderna e limpa</td>
+                                <td class="score-good">Funcional</td>
+                                <td class="score-average">Complexa</td>
+                                <td class="score-excellent">Intuitiva</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Learning Curve</strong></td>
+                                <td class="score-good">Moderada</td>
+                                <td class="score-average">Alta (conceitos)</td>
+                                <td class="score-average">Muito alta</td>
+                                <td class="score-excellent">Baixa</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="background: #e8f5e8; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                    <strong>🎯 Decisão: Flyte</strong><br>
+                    Type safety, ML-first design, e excelente experiência de desenvolvimento local para pipelines de IA.
+                </div>
+            </div>
+        </div>
+
+        <!-- Design Patterns -->
+        <div class="section">
+            <h2><span class="emoji">🎨</span>Design Patterns Implementados</h2>
+            
+            <div class="tech-comparison">
+                <div class="comparison-card" style="border-top-color: #74b9ff;">
+                    <h3>🏗️ Clean Architecture</h3>
+                    <p><strong>Implementação:</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>Domain Layer</strong>: Entities, value objects</li>
+                        <li><strong>Application Layer</strong>: Use cases, services</li>
+                        <li><strong>Infrastructure Layer</strong>: APIs, databases</li>
+                        <li><strong>Interface Layer</strong>: Controllers, DTOs</li>
+                    </ul>
+                    <p style="margin-top: 10px;"><strong>Benefício:</strong> Testabilidade e manutenibilidade</p>
+                </div>
+                
+                <div class="comparison-card" style="border-top-color: #00b894;">
+                    <h3>📋 CQRS Pattern</h3>
+                    <p><strong>Implementação:</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>Commands</strong>: Upload, process data</li>
+                        <li><strong>Queries</strong>: Get summaries, status</li>
+                        <li><strong>Separation</strong>: Read/write models diferentes</li>
+                        <li><strong>Background</strong>: Processing assíncrono</li>
+                    </ul>
+                    <p style="margin-top: 10px;"><strong>Benefício:</strong> Escalabilidade e performance</p>
+                </div>
+                
+                <div class="comparison-card" style="border-top-color: #fdcb6e;">
+                    <h3>🔧 Repository Pattern</h3>
+                    <p><strong>Implementação:</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>Abstract Repository</strong>: Interface comum</li>
+                        <li><strong>Weaviate Repository</strong>: Vector storage</li>
+                        <li><strong>File Repository</strong>: Local/cloud files</li>
+                        <li><strong>Mock Repository</strong>: Testing</li>
+                    </ul>
+                    <p style="margin-top: 10px;"><strong>Benefício:</strong> Abstração de dados</p>
+                </div>
+                
+                <div class="comparison-card" style="border-top-color: #e17055;">
+                    <h3>🏭 Factory Pattern</h3>
+                    <p><strong>Implementação:</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>LLM Factory</strong>: GPT, Claude, Gemini</li>
+                        <li><strong>Parser Factory</strong>: CSV, JSON, Excel</li>
+                        <li><strong>Evaluator Factory</strong>: Different metrics</li>
+                        <li><strong>Config-driven</strong>: Runtime selection</li>
+                    </ul>
+                    <p style="margin-top: 10px;"><strong>Benefício:</strong> Flexibilidade de providers</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Considerations -->
+        <div class="section">
+            <h2><span class="emoji">⚡</span>Considerações de Performance</h2>
+            
+            <div class="architecture-layer" style="border-top: 4px solid #e17055;">
+                <h3>📊 Benchmarks e Otimizações</h3>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+                    <div style="background: white; padding: 20px; border-radius: 10px;">
+                        <h4>🚀 API Performance</h4>
+                        <ul style="margin-left: 20px;">
+                            <li><strong>FastAPI async</strong>: ~20k req/s</li>
+                            <li><strong>gRPC internal</strong>: ~50k req/s</li>
+                            <li><strong>File upload</strong>: Streaming multipart</li>
+                            <li><strong>Response time</strong>: &lt;100ms (sem IA)</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: white; padding: 20px; border-radius: 10px;">
+                        <h4>🧠 Vector Search</h4>
+                        <ul style="margin-left: 20px;">
+                            <li><strong>HNSW index</strong>: Sub-second search</li>
+                            <li><strong>Embedding cache</strong>: Redis layer</li>
+                            <li><strong>Batch processing</strong>: 1000+ docs/batch</li>
+                            <li><strong>Memory usage</strong>: ~2GB for 1M vectors</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div style="background: white; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                    <h4>🔄 Pipeline Optimization</h4>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 15px;">
+                        <div>
+                            <strong>Parallel Processing</strong>
+                            <ul style="margin-left: 15px; font-size: 0.9em;">
+                                <li>Multiple files simultaneously</li>
+                                <li>Concurrent LLM calls</li>
+                                <li>Async RAG retrieval</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <strong>Caching Strategy</strong>
+                            <ul style="margin-left: 15px; font-size: 0.9em;">
+                                <li>Embedding cache (Redis)</li>
+                                <li>LLM response cache</li>
+                                <li>File processing cache</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <strong>Resource Management</strong>
+                            <ul style="margin-left: 15px; font-size: 0.9em;">
+                                <li>Connection pooling</li>
+                                <li>Memory management</li>
+                                <li>CPU optimization</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security -->
+        <div class="section">
+            <h2><span class="emoji">🛡️</span>Segurança Enterprise</h2>
+            
+            <div class="tech-comparison">
+                <div class="comparison-card" style="border-top-color: #d63031;">
+                    <h3>🔐 Authentication & Authorization</h3>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>JWT tokens</strong>: Stateless auth</li>
+                        <li><strong>API keys</strong>: Service-to-service</li>
+                        <li><strong>Rate limiting</strong>: DDoS protection</li>
+                        <li><strong>RBAC</strong>: Role-based access</li>
+                    </ul>
+                </div>
+                
+                <div class="comparison-card" style="border-top-color: #fd79a8;">
+                    <h3>🔒 Data Protection</h3>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>Encryption at rest</strong>: Database level</li>
+                        <li><strong>TLS in transit</strong>: All communications</li>
+                        <li><strong>Data anonymization</strong>: PII protection</li>
+                        <li><strong>Audit logs</strong>: Complete traceability</li>
+                    </ul>
+                </div>
+                
+                <div class="comparison-card" style="border-top-color: #fdcb6e;">
+                    <h3>🏢 Enterprise Compliance</h3>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>GDPR ready</strong>: Data portability</li>
+                        <li><strong>SOC 2</strong>: Security controls</li>
+                        <li><strong>Data residency</strong>: Geographic controls</li>
+                        <li><strong>Retention policies</strong>: Automated cleanup</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Escalabilidade -->
+        <div class="section">
+            <h2><span class="emoji">📈</span>Estratégia de Escalabilidade</h2>
+            
+            <div class="architecture-layer" style="border-top: 4px solid #a29bfe;">
+                <h3>🔄 Horizontal Scaling</h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 20px 0;">
+                    <div style="background: white; padding: 20px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 2em; color: #74b9ff;">🚀</div>
+                        <h4>API Layer</h4>
+                        <p><strong>FastAPI instances</strong></p>
+                        <ul style="margin-left: 20px; text-align: left; font-size: 0.9em;">
+                            <li>Load balancer (Nginx)</li>
+                            <li>Multiple containers</li>
+                            <li>Auto-scaling K8s</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: white; padding: 20px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 2em; color: #00b894;">⚙️</div>
+                        <h4>Processing Layer</h4>
+                        <p><strong>Flyte workers</strong></p>
+                        <ul style="margin-left: 20px; text-align: left; font-size: 0.9em;">
+                            <li>Distributed execution</li>
+                            <li>Worker pools</li>
+                            <li>Queue management</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: white; padding: 20px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 2em; color: #fdcb6e;">🧠</div>
+                        <h4>AI Layer</h4>
+                        <p><strong>LLM providers</strong></p>
+                        <ul style="margin-left: 20px; text-align: left; font-size: 0.9em;">
+                            <li>Multiple API keys</li>
+                            <li>Provider fallback</li>
+                            <li>Load distribution</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div style="background: #e8f4fd; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                    <h4>📊 Capacity Planning</h4>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>Small enterprise</strong>: 1-2 API instances, single Weaviate</li>
+                        <li><strong>Medium enterprise</strong>: 3-5 API instances, Weaviate cluster</li>
+                        <li><strong>Large enterprise</strong>: Auto-scaling K8s, distributed everything</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align: center; margin-top: 40px; padding: 25px; background: #636e72; color: white; border-radius: 15px;">
+            <h2>🏗️ Arquitetura Enterprise-Ready</h2>
+            <p style="font-size: 1.1em; margin-top: 15px;">
+                <strong>Design modular, escalável e seguro</strong> - Pronto para produção e crescimento<br>
+                Clean Architecture + Modern Tech Stack + Enterprise Patterns
+            </p>
+            <p style="margin-top: 15px; font-style: italic;">
+                "A arquitetura é o que permite que software simples resolva problemas complexos" 🚀
+            </p>
+        </div>
+    </div>
+</body>
+</html>

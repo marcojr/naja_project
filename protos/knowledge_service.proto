@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package knowledge_service;
+
+// Knowledge Service for LLM interactions
+service KnowledgeService {
+  // Summarize content using LLM
+  rpc SummarizeContent(SummarizeRequest) returns (SummarizeResponse);
+  
+  // Store vectorized content in Weaviate
+  rpc StoreKnowledge(StoreRequest) returns (StoreResponse);
+  
+  // Query knowledge base
+  rpc QueryKnowledge(QueryRequest) returns (QueryResponse);
+  
+  // Health check
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+// Request messages
+message SummarizeRequest {
+  string content = 1;
+  string model = 2;
+  int32 max_tokens = 3;
+}
+
+message StoreRequest {
+  string content = 1;
+  string title = 2;
+  string source = 3;
+  map<string, string> metadata = 4;
+}
+
+message QueryRequest {
+  string query = 1;
+  int32 limit = 2;
+  double similarity_threshold = 3;
+}
+
+message HealthCheckRequest {}
+
+// Response messages
+message SummarizeResponse {
+  string summary = 1;
+  bool success = 2;
+  string error_message = 3;
+}
+
+message StoreResponse {
+  string document_id = 1;
+  bool success = 2;
+  string error_message = 3;
+}
+
+message QueryResponse {
+  repeated KnowledgeItem results = 1;
+  bool success = 2;
+  string error_message = 3;
+}
+
+message HealthCheckResponse {
+  bool healthy = 1;
+  string version = 2;
+  string status = 3;
+}
+
+// Data structures
+message KnowledgeItem {
+  string id = 1;
+  string content = 2;
+  string title = 3;
+  string source = 4;
+  double similarity_score = 5;
+  map<string, string> metadata = 6;
+}
