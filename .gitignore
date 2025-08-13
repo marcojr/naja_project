@@ -18,6 +18,38 @@ lib/
 lib64/
 parts/
 sdist/
+
+# NAJA Project Specific
+# Virtual Environment
+naja_env/
+venv/
+ENV/
+env/
+.venv
+
+# 🔑 API Keys and Sensitive Configuration
+.env.llm
+.env.local
+*.key
+config/api_keys.json
+secrets/
+
+# Test files organization - only allow tests in proper structure
+/test_*.py          # Block test files in root
+!tests/            # Allow organized tests directory
+temp_*
+debug_*
+sample_*
+
+# Models and embeddings (large files)
+*.bin
+*.safetensors
+models/
+data/cache/
+
+# Logs
+*.log
+logs/
 var/
 wheels/
 share/python-wheels/

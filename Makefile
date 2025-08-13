@@ -13,6 +13,11 @@ help:
 	@echo "  docker-down  - Stop Docker services"
 	@echo "  clean        - Clean Python cache files"
 	@echo ""
+	@echo "RAG Maintenance:"
+	@echo "  rag-rebuild  - Rebuild local embeddings from context_base"
+	@echo "  rag-reindex  - Recreate schema and reindex Weaviate"
+	@echo "  rag-all      - Rebuild embeddings and reindex Weaviate"
+	@echo ""
 	@echo "MCP Container Management:"
 	@echo "  mcp-build    - Build all MCP service images"
 	@echo "  mcp-start    - Start all MCP services"
@@ -56,6 +61,19 @@ format:
 run:
 	@echo "🌟 Starting FastAPI server..."
 	poetry run uvicorn main:app --reload --host 0.0.0.0 --port 8000
+
+# RAG maintenance helpers
+rag-rebuild:
+	@echo "🧱 Rebuilding embeddings..."
+	python scripts/rag_maintenance.py --action rebuild-embeddings
+
+rag-reindex:
+	@echo "🏗️  Reindexing Weaviate..."
+	python scripts/rag_maintenance.py --action reindex-weaviate
+
+rag-all:
+	@echo "🔄 Rebuild embeddings and reindex Weaviate..."
+	python scripts/rag_maintenance.py --action all
 
 # Start Docker services
 docker-up:
@@ -128,6 +146,35 @@ mcp-logs:
 mcp-test:
 	@echo "🧪 Running MCP integration tests..."
 	python -m pytest mcp/tests/test_mcp_integration.py -v
+
+# Test commands for organized test structure
+test-all:
+	@echo "🧪 Running all tests..."
+	python -m pytest tests/ -v
+
+test-unit:
+	@echo "🔬 Running unit tests..."
+	python -m pytest tests/unit/ -v
+
+test-integration:
+	@echo "🔗 Running integration tests..."
+	python -m pytest tests/integration/ -v
+
+test-rag:
+	@echo "🧠 Running RAG tests..."
+	python -m pytest tests/rag/ -v
+
+test-phase:
+	@echo "📊 Running phase tests..."
+	python -m pytest tests/phase_tests/ -v
+
+test-experimental:
+	@echo "🧪 Running experimental tests..."
+	python -m pytest tests/experimental/ -v
+
+test-coverage:
+	@echo "📈 Running tests with coverage..."
+	python -m pytest tests/ --cov=src --cov-report=html --cov-report=term
 
 # Clean up MCP containers and volumes
 mcp-clean:

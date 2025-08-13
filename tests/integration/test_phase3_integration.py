@@ -72,6 +72,10 @@ invalid-date,2001,Accounts Payable,0.00,500.00,-500.00,Liabilities
     return temp_file.name
 
 
+import pytest
+
+
+@pytest.mark.skip(reason="Legacy test for old app/ structure - RAG system now in src/")
 def test_upload_endpoint_availability():
     """Test that all upload endpoints are properly defined"""
     

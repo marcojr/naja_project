@@ -29,6 +29,21 @@ services:
     depends_on:
       - t2v-transformers
 
+  # NAJA Production API
+  naja-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      - WEAVIATE_HOST=weaviate
+      - WEAVIATE_PORT=8080
+    ports:
+      - "8000:8000"
+    networks:
+      - mcp-network
+    depends_on:
+      - weaviate
+
   # Text2Vec Transformers for embeddings
   t2v-transformers:
     image: semitechnologies/transformers-inference:sentence-transformers-all-MiniLM-L6-v2
