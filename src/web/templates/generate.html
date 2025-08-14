@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Summary - NAJA{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Header -->
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 mb-1">
+                    <i class="fas fa-file-alt text-primary me-2"></i>
+                    Generate Executive Summary
+                </h1>
+                <p class="text-muted mb-0">Configure parameters for personalized summary generation</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-8 col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-cogs me-2"></i>
+                    Generation Configuration
+                </h6>
+            </div>
+            <div class="card-body">
+                <form id="summaryForm" class="needs-validation" novalidate>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="summaryType" class="form-label">
+                                <i class="fas fa-tag me-1"></i>
+                                Summary Type *
+                            </label>
+                            <select class="form-select" id="summaryType" name="summary_type" required>
+                                <option value="">Select summary type...</option>
+                                {% for template in templates %}
+                                <option value="{{ template.type }}" 
+                                        data-description="{{ template.description }}"
+                                        data-audience="{{ template.target_audience }}">
+                                    {{ template.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="invalid-feedback">
+                                Please select a summary type.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="targetAudience" class="form-label">
+                                <i class="fas fa-users me-1"></i>
+                                Target Audience *
+                            </label>
+                            <select class="form-select" id="targetAudience" name="target_audience" required>
+                                <option value="">Select audience...</option>
+                                <option value="board">Board of Directors</option>
+                                <option value="executives">C-Level Executives</option>
+                                <option value="investors">Investors</option>
+                                <option value="managers">Department Managers</option>
+                                <option value="stakeholders">External Stakeholders</option>
+                            </select>
+                            <div class="invalid-feedback">
+                                Please select a target audience.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="priority" class="form-label">
+                                <i class="fas fa-star me-1"></i>
+                                Priority Level
+                            </label>
+                            <select class="form-select" id="priority" name="priority">
+                                <option value="normal">Normal</option>
+                                <option value="high">High</option>
+                                <option value="urgent">Urgent</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="length" class="form-label">
+                                <i class="fas fa-ruler me-1"></i>
+                                Desired Length
+                            </label>
+                            <select class="form-select" id="length" name="length">
+                                <option value="brief">Brief (1-2 pages)</option>
+                                <option value="standard" selected>Standard (3-5 pages)</option>
+                                <option value="detailed">Detailed (6+ pages)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <i class="fas fa-bullseye me-1"></i>
+                            Focus Areas
+                        </label>
+                        <div class="form-text mb-2">
+                            Select areas that should receive greater attention in the summary
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="financial_performance" id="focus1" name="focus_areas">
+                                    <label class="form-check-label" for="focus1">
+                                        <i class="fas fa-chart-line me-1 text-success"></i>
+                                        Financial Performance
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="operational_efficiency" id="focus2" name="focus_areas">
+                                    <label class="form-check-label" for="focus2">
+                                        <i class="fas fa-cogs me-1 text-info"></i>
+                                        Operational Efficiency
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="market_position" id="focus3" name="focus_areas">
+                                    <label class="form-check-label" for="focus3">
+                                        <i class="fas fa-globe me-1 text-primary"></i>
+                                        Market Position
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="customer_metrics" id="focus4" name="focus_areas">
+                                    <label class="form-check-label" for="focus4">
+                                        <i class="fas fa-users me-1 text-warning"></i>
+                                        Customer Metrics
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="risk_analysis" id="focus5" name="focus_areas">
+                                    <label class="form-check-label" for="focus5">
+                                        <i class="fas fa-shield-alt me-1 text-danger"></i>
+                                        Risk Analysis
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="competitive_analysis" id="focus6" name="focus_areas">
+                                    <label class="form-check-label" for="focus6">
+                                        <i class="fas fa-chess me-1 text-dark"></i>
+                                        Competitive Analysis
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="innovation" id="focus7" name="focus_areas">
+                                    <label class="form-check-label" for="focus7">
+                                        <i class="fas fa-lightbulb me-1 text-warning"></i>
+                                        Innovation & R&D
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="sustainability" id="focus8" name="focus_areas">
+                                    <label class="form-check-label" for="focus8">
+                                        <i class="fas fa-leaf me-1 text-success"></i>
+                                        Sustainability
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" value="growth_strategy" id="focus9" name="focus_areas">
+                                    <label class="form-check-label" for="focus9">
+                                        <i class="fas fa-rocket me-1 text-info"></i>
+                                        Growth Strategy
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="contextInput" class="form-label">
+                            <i class="fas fa-file-text me-1"></i>
+                            Additional Context (Optional)
+                        </label>
+                        <textarea class="form-control" id="contextInput" name="context" rows="4" 
+                                  placeholder="Provide any additional context, specific requirements, or background information that should be considered in the summary generation..."></textarea>
+                        <div class="form-text">
+                            Maximum 2000 characters. This information will help personalize the summary for your specific needs.
+                        </div>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary me-2" onclick="clearForm()">
+                            <i class="fas fa-undo me-1"></i>
+                            Clear
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="generateBtn">
+                            <i class="fas fa-magic me-2"></i>
+                            Generate Summary
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-lg-5">
+        <!-- Template Preview -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-eye me-2"></i>
+                    Template Preview
+                </h6>
+            </div>
+            <div class="card-body" id="templatePreview">
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-file-alt fa-3x mb-3"></i>
+                    <p>Select a summary type to see template details</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Templates -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-history me-2"></i>
+                    Recently Used
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_summaries %}
+                    {% for summary in recent_summaries[:3] %}
+                    <div class="d-flex align-items-center mb-2">
+                        <div class="flex-grow-1">
+                            <div class="fw-bold small">{{ summary.title }}</div>
+                            <div class="text-muted small">{{ summary.created_at_display }}</div>
+                        </div>
+                        <button class="btn btn-outline-primary btn-sm" onclick="loadTemplate('{{ summary.summary_type }}')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-3">
+                        <i class="fas fa-clock fa-2x mb-2"></i>
+                        <p class="mb-0">No recent summaries</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h5 class="mb-2">Generating Summary...</h5>
+                <p class="text-muted mb-0">Please wait while we process your request</p>
+                <div class="progress mt-3">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         role="progressbar" style="width: 0%" id="progressBar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Template data from server
+const templates = {{ templates | tojson | safe }};
+
+// Form handling
+document.getElementById('summaryForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (this.checkValidity()) {
+        generateSummary();
+    } else {
+        this.classList.add('was-validated');
+    }
+});
+
+// Summary type change handler
+document.getElementById('summaryType').addEventListener('change', function() {
+    const selectedType = this.value;
+    const option = this.options[this.selectedIndex];
+    
+    if (selectedType) {
+        updateTemplatePreview(selectedType, option);
+        updateTargetAudience(option.dataset.audience);
+    } else {
+        clearTemplatePreview();
+    }
+});
+
+function updateTemplatePreview(type, option) {
+    const preview = document.getElementById('templatePreview');
+    preview.innerHTML = `
+        <div class="mb-3">
+            <h6 class="text-primary mb-2">
+                <i class="fas fa-file-alt me-1"></i>
+                ${option.text}
+            </h6>
+            <p class="text-muted small mb-3">${option.dataset.description}</p>
+            <div class="small">
+                <strong>Target Audience:</strong> ${option.dataset.audience}<br>
+                <strong>Type:</strong> ${type}
+            </div>
+        </div>
+    `;
+}
+
+function updateTargetAudience(audience) {
+    const audienceSelect = document.getElementById('targetAudience');
+    audienceSelect.value = audience;
+}
+
+function clearTemplatePreview() {
+    document.getElementById('templatePreview').innerHTML = `
+        <div class="text-center text-muted py-4">
+            <i class="fas fa-file-alt fa-3x mb-3"></i>
+            <p>Select a summary type to see template details</p>
+        </div>
+    `;
+}
+
+async function generateSummary() {
+    const formData = new FormData(document.getElementById('summaryForm'));
+    
+    // Get focus areas
+    const focusAreas = Array.from(document.querySelectorAll('input[name="focus_areas"]:checked'))
+                           .map(cb => cb.value);
+    
+    if (focusAreas.length === 0) {
+        alert('Please select at least one focus area');
+        return;
+    }
+    
+    // Prepare request data
+    const requestData = {
+        summary_type: formData.get('summary_type'),
+        target_audience: formData.get('target_audience'),
+        priority: formData.get('priority') || 'normal',
+        length: formData.get('length') || 'standard',
+        focus_areas: focusAreas,
+        context: formData.get('context') || ''
+    };
+    
+    // Validation
+    if (!requestData.summary_type) {
+        alert('Please select a summary type');
+        return;
+    }
+    
+    // Show loading modal
+    showLoadingModal();
+    
+    try {
+        const response = await fetch('/generate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(requestData)
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            // Redirect to result page
+            window.location.href = `/summary/${data.summary_id}`;
+        } else {
+            hideLoadingModal();
+            alert('Error generating summary: ' + (data.error || 'Unknown error'));
+        }
+    } catch (error) {
+        hideLoadingModal();
+        alert('Network error: ' + error.message);
+    }
+}
+
+function showLoadingModal() {
+    const modal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    modal.show();
+    
+    // Simulate progress
+    let progress = 0;
+    const progressBar = document.getElementById('progressBar');
+    const interval = setInterval(() => {
+        progress += Math.random() * 15;
+        if (progress > 95) progress = 95;
+        progressBar.style.width = progress + '%';
+    }, 500);
+    
+    // Store interval for cleanup
+    document.getElementById('loadingModal').progressInterval = interval;
+}
+
+function hideLoadingModal() {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('loadingModal'));
+    if (modal) {
+        const interval = document.getElementById('loadingModal').progressInterval;
+        if (interval) clearInterval(interval);
+        modal.hide();
+    }
+}
+
+function clearForm() {
+    document.getElementById('summaryForm').reset();
+    document.getElementById('summaryForm').classList.remove('was-validated');
+    clearTemplatePreview();
+}
+
+function loadTemplate(type) {
+    document.getElementById('summaryType').value = type;
+    document.getElementById('summaryType').dispatchEvent(new Event('change'));
+}
+
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function(tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}

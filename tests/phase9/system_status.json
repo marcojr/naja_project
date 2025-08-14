@@ -1,0 +1,73 @@
+{
+  "timestamp": "2025-08-14T19:06:57.997480",
+  "components": {
+    "model_registry": {
+      "status": "operational",
+      "module": "src.mlops.model_registry",
+      "class": "ModelRegistry"
+    },
+    "basic_monitor": {
+      "status": "operational",
+      "module": "src.mlops.basic_monitor",
+      "class": "BasicMonitor"
+    },
+    "execution_tracer": {
+      "status": "operational",
+      "module": "src.mlops.execution_tracer",
+      "class": "ExecutionTracer"
+    },
+    "maintenance_manager": {
+      "status": "operational",
+      "module": "src.mlops.maintenance_manager",
+      "class": "MaintenanceManager"
+    },
+    "deployment_manager": {
+      "status": "operational",
+      "module": "src.mlops.model_deployment_manager",
+      "class": "ModelDeploymentManager"
+    },
+    "rag_system": {
+      "status": "operational",
+      "module": "src.rag.enhanced_rag_system"
+    },
+    "main_api": {
+      "status": "importable",
+      "note": "Import successful but runtime not tested"
+    },
+    "simple_api": {
+      "status": "available",
+      "note": "Simplified API for testing"
+    }
+  },
+  "health_checks": {
+    "overall_status": "warning",
+    "checks_configured": 4,
+    "details": {
+      "overall_status": "warning",
+      "checks": {
+        "cpu_usage": {
+          "healthy": true,
+          "message": "CPU usage normal: 10.9%",
+          "last_check": null
+        },
+        "memory_usage": {
+          "healthy": true,
+          "message": "Memory usage normal: 65.7%",
+          "last_check": null
+        },
+        "disk_space": {
+          "healthy": true,
+          "message": "Disk space normal: 56.9% used",
+          "last_check": null
+        },
+        "api_health": {
+          "healthy": false,
+          "message": "No API endpoints responding",
+          "last_check": null
+        }
+      },
+      "timestamp": "2025-08-14T19:06:59.015062",
+      "alerts_count": 0
+    }
+  }
+}

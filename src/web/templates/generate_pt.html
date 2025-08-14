@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+
+{% block title %}Gerar Sumário - NAJA{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-10">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 mb-1">
+                    <i class="fas fa-file-alt text-primary me-2"></i>
+                    Gerar Sumário Executivo
+                </h1>
+                <p class="text-muted mb-0">Configure os parâmetros para geração de sumário personalizado</p>
+            </div>
+            <div>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>
+                    Voltar ao Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Generation Form -->
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h6 class="m-0 font-weight-bold">
+                    <i class="fas fa-cogs me-2"></i>
+                    Configuração de Geração
+                </h6>
+            </div>
+            <div class="card-body">
+                <form id="generateForm" method="POST" action="{{ url_for('process_generation') }}">
+                    <div class="row">
+                        <!-- Left Column -->
+                        <div class="col-lg-6">
+                            <!-- Summary Type -->
+                            <div class="mb-4">
+                                <label for="summary_type" class="form-label fw-bold">
+                                    <i class="fas fa-list-ul me-2"></i>
+                                    Tipo de Sumário *
+                                </label>
+                                <select class="form-select" id="summary_type" name="summary_type" required>
+                                    <option value="">Selecione um tipo...</option>
+                                    <option value="comprehensive">📋 Comprehensive - Análise completa e abrangente</option>
+                                    <option value="financial">💰 Financial - Foco em métricas financeiras</option>
+                                    <option value="operational">⚙️ Operational - Análise operacional e processos</option>
+                                </select>
+                                <div class="form-text">
+                                    Escolha o tipo de análise mais adequado para suas necessidades
+                                </div>
+                            </div>
+
+                            <!-- Target Audience -->
+                            <div class="mb-4">
+                                <label for="target_audience" class="form-label fw-bold">
+                                    <i class="fas fa-users me-2"></i>
+                                    Público-Alvo *
+                                </label>
+                                <select class="form-select" id="target_audience" name="target_audience" required>
+                                    <option value="">Selecione o público...</option>
+                                    <option value="executives">👔 Executivos - Alta gerência e tomadores de decisão</option>
+                                    <option value="managers">📊 Gerentes - Gestão intermediária e coordenação</option>
+                                    <option value="analysts">🔍 Analistas - Equipe técnica e especialistas</option>
+                                    <option value="stakeholders">🤝 Stakeholders - Investidores e parceiros</option>
+                                </select>
+                                <div class="form-text">
+                                    O conteúdo será adaptado para o nível de detalhamento apropriado
+                                </div>
+                            </div>
+
+                            <!-- Focus Areas -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-bullseye me-2"></i>
+                                    Áreas de Foco
+                                </label>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="focus_performance" name="focus_areas" value="performance">
+                                            <label class="form-check-label" for="focus_performance">
+                                                📈 Performance
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="focus_risks" name="focus_areas" value="risks">
+                                            <label class="form-check-label" for="focus_risks">
+                                                ⚠️ Riscos
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="focus_opportunities" name="focus_areas" value="opportunities">
+                                            <label class="form-check-label" for="focus_opportunities">
+                                                🎯 Oportunidades
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="focus_trends" name="focus_areas" value="trends">
+                                            <label class="form-check-label" for="focus_trends">
+                                                📊 Tendências
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="focus_recommendations" name="focus_areas" value="recommendations">
+                                            <label class="form-check-label" for="focus_recommendations">
+                                                💡 Recomendações
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="focus_metrics" name="focus_areas" value="metrics">
+                                            <label class="form-check-label" for="focus_metrics">
+                                                📏 Métricas
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-text">
+                                    Selecione as áreas que devem receber maior atenção no sumário
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="col-lg-6">
+                            <!-- Data Context -->
+                            <div class="mb-4">
+                                <label for="data_context" class="form-label fw-bold">
+                                    <i class="fas fa-database me-2"></i>
+                                    Contexto de Dados
+                                </label>
+                                <textarea class="form-control" id="data_context" name="data_context" rows="6" 
+                                          placeholder="Descreva o contexto, dados específicos ou informações que devem ser consideradas na análise...
+
+Exemplo:
+- Período de análise: Q4 2024
+- Departamentos: Vendas, Marketing, Operações
+- Métricas específicas: Revenue, conversão, satisfação do cliente
+- Contexto especial: Lançamento de novo produto em outubro"></textarea>
+                                <div class="form-text">
+                                    Forneça contexto específico para uma análise mais direcionada
+                                </div>
+                            </div>
+
+                            <!-- Output Format Options -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-file-export me-2"></i>
+                                    Opções de Formato
+                                </label>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="include_charts" name="include_charts" value="true">
+                                            <label class="form-check-label" for="include_charts">
+                                                📊 Incluir gráficos
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="include_metrics" name="include_metrics" value="true" checked>
+                                            <label class="form-check-label" for="include_metrics">
+                                                📏 Incluir métricas
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="include_sources" name="include_sources" value="true" checked>
+                                            <label class="form-check-label" for="include_sources">
+                                                📚 Incluir fontes
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="executive_format" name="executive_format" value="true" checked>
+                                            <label class="form-check-label" for="executive_format">
+                                                💼 Formato executivo
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Length Preference -->
+                            <div class="mb-4">
+                                <label for="length_preference" class="form-label fw-bold">
+                                    <i class="fas fa-ruler me-2"></i>
+                                    Tamanho Preferido
+                                </label>
+                                <select class="form-select" id="length_preference" name="length_preference">
+                                    <option value="concise">📝 Conciso (500-800 palavras)</option>
+                                    <option value="standard" selected>📄 Padrão (800-1200 palavras)</option>
+                                    <option value="detailed">📜 Detalhado (1200-1800 palavras)</option>
+                                    <option value="comprehensive">📚 Abrangente (1800+ palavras)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <hr class="my-4">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="d-flex gap-3">
+                                <button type="submit" class="btn btn-primary btn-lg" id="generateBtn">
+                                    <i class="fas fa-magic me-2"></i>
+                                    Gerar Sumário
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="resetForm()">
+                                    <i class="fas fa-undo me-2"></i>
+                                    Limpar
+                                </button>
+                                <button type="button" class="btn btn-outline-info" onclick="loadPreset()">
+                                    <i class="fas fa-clipboard me-2"></i>
+                                    Carregar Preset
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Tempo estimado: 2-5 minutos
+                            </small>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tips Card -->
+        <div class="card shadow mt-4">
+            <div class="card-header bg-info text-white">
+                <h6 class="m-0 font-weight-bold">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    Dicas para Melhores Resultados
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-check-circle text-success me-2"></i>Boas Práticas:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-chevron-right text-primary me-2"></i>Seja específico no contexto de dados</li>
+                            <li><i class="fas fa-chevron-right text-primary me-2"></i>Selecione o público-alvo correto</li>
+                            <li><i class="fas fa-chevron-right text-primary me-2"></i>Escolha áreas de foco relevantes</li>
+                            <li><i class="fas fa-chevron-right text-primary me-2"></i>Use formato executivo para apresentações</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-exclamation-triangle text-warning me-2"></i>Evite:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-times text-danger me-2"></i>Contextos muito genéricos</li>
+                            <li><i class="fas fa-times text-danger me-2"></i>Muitas áreas de foco simultâneas</li>
+                            <li><i class="fas fa-times text-danger me-2"></i>Informações conflitantes</li>
+                            <li><i class="fas fa-times text-danger me-2"></i>Dados desatualizados</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5">
+                <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                    <span class="visually-hidden">Carregando...</span>
+                </div>
+                <h5 class="mb-2">Gerando Sumário...</h5>
+                <p class="text-muted mb-0">Analisando dados e processando informações</p>
+                <div class="progress mt-3" style="height: 8px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                         role="progressbar" style="width: 0%" id="progressBar"></div>
+                </div>
+                <small class="text-muted mt-2 d-block" id="progressText">Inicializando...</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Form handling
+document.getElementById('generateForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Validate form
+    if (!validateForm()) {
+        return;
+    }
+    
+    // Show loading modal
+    const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    loadingModal.show();
+    
+    // Simulate progress
+    simulateProgress();
+    
+    // Submit form
+    const formData = new FormData(this);
+    
+    fetch(this.action, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        loadingModal.hide();
+        
+        if (data.success) {
+            // Redirect to result page
+            window.location.href = `/result/${data.summary_id}`;
+        } else {
+            // Show error
+            alert('Erro ao gerar sumário: ' + (data.error || 'Erro desconhecido'));
+        }
+    })
+    .catch(error => {
+        loadingModal.hide();
+        console.error('Error:', error);
+        alert('Erro ao processar solicitação');
+    });
+});
+
+function validateForm() {
+    const summaryType = document.getElementById('summary_type').value;
+    const targetAudience = document.getElementById('target_audience').value;
+    
+    if (!summaryType) {
+        alert('Por favor, selecione um tipo de sumário');
+        document.getElementById('summary_type').focus();
+        return false;
+    }
+    
+    if (!targetAudience) {
+        alert('Por favor, selecione o público-alvo');
+        document.getElementById('target_audience').focus();
+        return false;
+    }
+    
+    return true;
+}
+
+function simulateProgress() {
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    let progress = 0;
+    
+    const steps = [
+        'Inicializando sistema...',
+        'Conectando com NAJA API...',
+        'Buscando contexto relevante...',
+        'Processando dados...',
+        'Gerando sumário...',
+        'Finalizando...'
+    ];
+    
+    let stepIndex = 0;
+    
+    const interval = setInterval(() => {
+        progress += Math.random() * 20;
+        if (progress > 95) progress = 95;
+        
+        progressBar.style.width = progress + '%';
+        
+        if (stepIndex < steps.length) {
+            progressText.textContent = steps[stepIndex];
+            stepIndex++;
+        }
+        
+        if (progress >= 95) {
+            clearInterval(interval);
+            progressText.textContent = 'Quase pronto...';
+        }
+    }, 800);
+}
+
+function resetForm() {
+    document.getElementById('generateForm').reset();
+}
+
+function loadPreset() {
+    // Example preset for comprehensive summary
+    document.getElementById('summary_type').value = 'comprehensive';
+    document.getElementById('target_audience').value = 'executives';
+    document.getElementById('length_preference').value = 'standard';
+    document.getElementById('focus_performance').checked = true;
+    document.getElementById('focus_recommendations').checked = true;
+    document.getElementById('focus_metrics').checked = true;
+    document.getElementById('include_metrics').checked = true;
+    document.getElementById('include_sources').checked = true;
+    document.getElementById('executive_format').checked = true;
+    
+    document.getElementById('data_context').value = 'Análise trimestral abrangente focada em performance geral, principais métricas de negócio e recomendações estratégicas para o próximo período.';
+    
+    // Show notification
+    const alert = document.createElement('div');
+    alert.className = 'alert alert-info alert-dismissible fade show mt-3';
+    alert.innerHTML = `
+        <i class="fas fa-info-circle me-2"></i>
+        Preset "Análise Executiva Padrão" carregado com sucesso!
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.getElementById('generateForm').insertAdjacentElement('beforebegin', alert);
+    
+    // Auto-hide after 3 seconds
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.remove();
+        }
+    }, 3000);
+}
+
+// Dynamic form updates
+document.getElementById('summary_type').addEventListener('change', function() {
+    const type = this.value;
+    const focusAreas = document.querySelectorAll('input[name="focus_areas"]');
+    
+    // Reset all checkboxes
+    focusAreas.forEach(cb => cb.checked = false);
+    
+    // Set default focus areas based on type
+    if (type === 'financial') {
+        document.getElementById('focus_performance').checked = true;
+        document.getElementById('focus_metrics').checked = true;
+        document.getElementById('focus_risks').checked = true;
+    } else if (type === 'operational') {
+        document.getElementById('focus_performance').checked = true;
+        document.getElementById('focus_trends').checked = true;
+        document.getElementById('focus_recommendations').checked = true;
+    } else if (type === 'comprehensive') {
+        document.getElementById('focus_performance').checked = true;
+        document.getElementById('focus_recommendations').checked = true;
+        document.getElementById('focus_opportunities').checked = true;
+    }
+});
+</script>
+{% endblock %}

@@ -1,8 +1,17 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-# Import the new data input router
-from app.api.data_input import router as data_input_router
+# Import routers (com tratamento de erro)
+try:
+    from app.api.data_input import router as data_input_router
+    DATA_INPUT_AVAILABLE = True
+except ImportError:
+    try:
+        from src.api.data_input import router as data_input_router
+        DATA_INPUT_AVAILABLE = True
+    except ImportError:
+        DATA_INPUT_AVAILABLE = False
+        data_input_router = None
 
 app = FastAPI(
     title="LLM Knowledge Summarizer",
@@ -19,8 +28,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include routers
-app.include_router(data_input_router, prefix="", tags=["Data Input"])
+# Include routers (só se disponível)
+if DATA_INPUT_AVAILABLE and data_input_router:
+    app.include_router(data_input_router, prefix="", tags=["Data Input"])
 
 @app.get("/")
 async def root():

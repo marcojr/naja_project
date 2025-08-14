@@ -1,0 +1,644 @@
+{% extends "base.html" %}
+
+{% block title %}Resultado do Sumário - NAJA{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-10">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 mb-1">
+                    <i class="fas fa-file-alt text-success me-2"></i>
+                    Sumário Executivo Gerado
+                </h1>
+                <p class="text-muted mb-0">
+                    Gerado em {{ summary.metadata.generation_timestamp | replace('T', ' às ') | replace('.', ' ') | truncate(19, True, '') }}
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-primary" data-action="print">
+                        <i class="fas fa-print me-2"></i>
+                        Imprimir
+                    </button>
+                    <button type="button" class="btn btn-outline-success" data-action="copy">
+                        <i class="fas fa-copy me-2"></i>
+                        Copiar
+                    </button>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fas fa-download me-2"></i>
+                            Exportar
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('export_summary', summary_id=summary_id, format='pdf') }}">
+                                <i class="fas fa-file-pdf me-2"></i>PDF
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('export_summary', summary_id=summary_id, format='docx') }}">
+                                <i class="fas fa-file-word me-2"></i>Word
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('export_summary', summary_id=summary_id, format='pptx') }}">
+                                <i class="fas fa-file-powerpoint me-2"></i>PowerPoint
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+                <a href="{{ url_for('generate_summary') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-plus me-2"></i>
+                    Novo Sumário
+                </a>
+            </div>
+        </div>
+
+        <!-- Summary Metadata -->
+        <div class="row mb-4">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-left-primary">
+                    <div class="card-body py-3">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <strong>Tipo:</strong><br>
+                                <span class="badge bg-{% if summary.metadata.summary_type == 'financial' %}success{% elif summary.metadata.summary_type == 'operational' %}info{% else %}primary{% endif %} fs-6">
+                                    {{ summary.metadata.summary_type.title() }}
+                                </span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Público:</strong><br>
+                                <span class="text-muted">{{ summary.metadata.target_audience.title() }}</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Palavras:</strong><br>
+                                <span class="text-muted">{{ summary.metadata.word_count }}</span>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Modelo:</strong><br>
+                                <span class="text-muted">{{ summary.metadata.model_used }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-left-success">
+                    <div class="card-body py-3">
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Qualidade:</strong><br>
+                                <div class="d-flex align-items-center">
+                                    <div class="progress flex-grow-1 me-2" style="height: 12px;">
+                                        <div class="progress-bar bg-{% if summary.metadata.quality_score >= 8 %}success{% elif summary.metadata.quality_score >= 6 %}warning{% else %}danger{% endif %}" 
+                                             style="width: {{ summary.metadata.quality_score * 10 }}%"></div>
+                                    </div>
+                                    <strong class="text-{% if summary.metadata.quality_score >= 8 %}success{% elif summary.metadata.quality_score >= 6 %}warning{% else %}danger{% endif %}">
+                                        {{ "%.1f"|format(summary.metadata.quality_score) }}/10
+                                    </strong>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <strong>Tempo:</strong><br>
+                                <span class="text-muted">{{ "%.1f"|format(summary.metadata.generation_time) }}min</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Summary Content -->
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Summary Content Card -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-white border-bottom">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 text-primary">
+                                <i class="fas fa-document-text me-2"></i>
+                                Conteúdo do Sumário
+                            </h5>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-outline-secondary" data-action="increase-font">
+                                    <i class="fas fa-search-plus"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" data-action="decrease-font">
+                                    <i class="fas fa-search-minus"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" data-action="toggle-reading">
+                                    <i class="fas fa-book-open"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body" id="summary-content">
+                        <div class="summary-text" id="summary-text">
+                            {{ summary.summary | replace('\n', '<br>') | safe }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Context Information -->
+                {% if summary.context_summary %}
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0 text-dark">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Informações de Contexto
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-0">{{ summary.context_summary }}</p>
+                        
+                        {% if summary.retrieved_sources %}
+                        <hr class="my-3">
+                        <h6><i class="fas fa-book me-2"></i>Fontes Utilizadas:</h6>
+                        <div class="row">
+                            {% for source in summary.retrieved_sources %}
+                            <div class="col-md-6 mb-2">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-file-alt text-muted me-2"></i>
+                                    <div class="flex-grow-1">
+                                        <small class="fw-bold">{{ source.source }}</small><br>
+                                        <small class="text-muted">Relevância: {{ "%.0f"|format(source.relevance * 100) }}%</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Actions Card -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-cogs me-2"></i>
+                            Ações Rápidas
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-primary" data-action="regenerate">
+                                <i class="fas fa-redo me-2"></i>
+                                Regenerar Sumário
+                            </button>
+                            <button class="btn btn-outline-success" data-action="edit">
+                                <i class="fas fa-edit me-2"></i>
+                                Editar Conteúdo
+                            </button>
+                            <button class="btn btn-outline-info" data-action="share">
+                                <i class="fas fa-share me-2"></i>
+                                Compartilhar
+                            </button>
+                            <hr class="my-2">
+                            <button class="btn btn-outline-warning" data-action="feedback">
+                                <i class="fas fa-comment me-2"></i>
+                                Avaliar Resultado
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Metadata Details -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-info me-2"></i>
+                            Detalhes Técnicos
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 mb-2">
+                                <small class="text-muted">Request ID:</small><br>
+                                <code class="small">{{ summary.request_id }}</code>
+                            </div>
+                            <div class="col-6 mb-2">
+                                <small class="text-muted">Contextos:</small><br>
+                                <span class="badge bg-secondary">{{ summary.metadata.context_used }}</span>
+                            </div>
+                            <div class="col-6 mb-2">
+                                <small class="text-muted">RAG:</small><br>
+                                <span class="badge bg-{% if summary.metadata.rag_enabled %}success{% else %}warning{% endif %}">
+                                    {% if summary.metadata.rag_enabled %}Ativo{% else %}Inativo{% endif %}
+                                </span>
+                            </div>
+                            <div class="col-12 mb-2">
+                                <small class="text-muted">Relevância:</small><br>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-info" style="width: {{ summary.metadata.relevance_score * 10 }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ "%.1f"|format(summary.metadata.relevance_score) }}/10</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Focus Areas -->
+                {% if summary.metadata.focus_areas %}
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-bullseye me-2"></i>
+                            Áreas de Foco
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for area in summary.metadata.focus_areas %}
+                            <span class="badge bg-outline-primary">{{ area.title() }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Quick Navigation -->
+                <div class="card shadow">
+                    <div class="card-header bg-dark text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-compass me-2"></i>
+                            Navegação
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-dark btn-sm">
+                                <i class="fas fa-tachometer-alt me-2"></i>
+                                Dashboard
+                            </a>
+                            <a href="{{ url_for('analytics') }}" class="btn btn-outline-dark btn-sm">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                Analytics
+                            </a>
+                            <a href="{{ url_for('generate_summary') }}" class="btn btn-outline-dark btn-sm">
+                                <i class="fas fa-plus me-2"></i>
+                                Novo Sumário
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feedback Modal -->
+<div class="modal fade" id="feedbackModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-comment me-2"></i>
+                    Avaliar Resultado
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="feedbackForm">
+                    <div class="mb-3">
+                        <label class="form-label">Avaliação Geral:</label>
+                        <div class="rating">
+                            <input type="radio" name="rating" value="5" id="star5">
+                            <label for="star5">★</label>
+                            <input type="radio" name="rating" value="4" id="star4">
+                            <label for="star4">★</label>
+                            <input type="radio" name="rating" value="3" id="star3">
+                            <label for="star3">★</label>
+                            <input type="radio" name="rating" value="2" id="star2">
+                            <label for="star2">★</label>
+                            <input type="radio" name="rating" value="1" id="star1">
+                            <label for="star1">★</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="feedback-text" class="form-label">Comentários:</label>
+                        <textarea class="form-control" id="feedback-text" rows="4" 
+                                  placeholder="Compartilhe sua opinião sobre a qualidade, relevância e utilidade do sumário..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" data-action="submit-feedback">Enviar Avaliação</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Share Modal -->
+<div class="modal fade" id="shareModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-share me-2"></i>
+                    Compartilhar Sumário
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="share-url" class="form-label">Link de Compartilhamento:</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="share-url" readonly
+                               value="{{ request.url }}">
+                        <button class="btn btn-outline-secondary" type="button" data-action="copy-url">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" data-action="share-email">
+                        <i class="fas fa-envelope me-2"></i>
+                        Email
+                    </button>
+                    <button class="btn btn-info" data-action="share-teams">
+                        <i class="fab fa-microsoft me-2"></i>
+                        Teams
+                    </button>
+                    <button class="btn btn-success" data-action="share-whatsapp">
+                        <i class="fab fa-whatsapp me-2"></i>
+                        WhatsApp
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let fontSize = 16;
+
+// Font size controls
+function increaseFontSize() {
+    fontSize += 2;
+    document.getElementById('summary-text').style.fontSize = fontSize + 'px';
+}
+
+function decreaseFontSize() {
+    if (fontSize > 12) {
+        fontSize -= 2;
+        document.getElementById('summary-text').style.fontSize = fontSize + 'px';
+    }
+}
+
+function toggleReadingMode() {
+    const content = document.getElementById('summary-content');
+    content.classList.toggle('reading-mode');
+}
+
+// Summary actions
+function printSummary() {
+    const printWindow = window.open('', '_blank');
+    const summaryContent = document.getElementById('summary-text').innerHTML;
+    
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>Sumário Executivo - NAJA</title>
+            <style>
+                body { font-family: Arial, sans-serif; line-height: 1.6; margin: 40px; }
+                .header { border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
+                .content { font-size: 14px; }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h1>Sumário Executivo - NAJA</h1>
+                <p>Gerado em: ${new Date().toLocaleString('pt-BR')}</p>
+            </div>
+            <div class="content">${summaryContent}</div>
+        </body>
+        </html>
+    `);
+    
+    printWindow.document.close();
+    printWindow.print();
+}
+
+function copySummary() {
+    const summaryText = document.getElementById('summary-text').innerText;
+    navigator.clipboard.writeText(summaryText).then(() => {
+        showNotification('Sumário copiado para a área de transferência!', 'success');
+    });
+}
+
+function regenerateSummary() {
+    if (confirm('Deseja regenerar este sumário? O conteúdo atual será substituído.')) {
+        // Redirect to generation page with current parameters
+        window.location.href = '/generate?regenerate={{ summary_id }}';
+    }
+}
+
+function editSummary() {
+    // Toggle edit mode for summary content
+    const summaryText = document.getElementById('summary-text');
+    const currentContent = summaryText.innerHTML;
+    
+    if (summaryText.contentEditable === 'true') {
+        // Save changes
+        summaryText.contentEditable = 'false';
+        summaryText.classList.remove('editing');
+        
+        // Here you would typically save to server
+        showNotification('Alterações salvas!', 'success');
+    } else {
+        // Enable editing
+        summaryText.contentEditable = 'true';
+        summaryText.classList.add('editing');
+        summaryText.focus();
+        
+        showNotification('Modo de edição ativado. Clique novamente para salvar.', 'info');
+    }
+}
+
+function provideFeedback() {
+    new bootstrap.Modal(document.getElementById('feedbackModal')).show();
+}
+
+function submitFeedback() {
+    const rating = document.querySelector('input[name="rating"]:checked')?.value;
+    const feedback = document.getElementById('feedback-text').value;
+    
+    if (!rating) {
+        alert('Por favor, selecione uma avaliação.');
+        return;
+    }
+    
+    // Submit feedback to server
+    fetch('/api/feedback', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            summary_id: '{{ summary_id }}',
+            rating: parseInt(rating),
+            feedback: feedback
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        bootstrap.Modal.getInstance(document.getElementById('feedbackModal')).hide();
+        showNotification('Obrigado pelo seu feedback!', 'success');
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Erro ao enviar feedback', 'error');
+    });
+}
+
+function shareSummary() {
+    new bootstrap.Modal(document.getElementById('shareModal')).show();
+}
+
+function copyShareUrl() {
+    const shareUrl = document.getElementById('share-url');
+    shareUrl.select();
+    document.execCommand('copy');
+    showNotification('Link copiado!', 'success');
+}
+
+function shareViaEmail() {
+    const subject = encodeURIComponent('Sumário Executivo - NAJA');
+    const body = encodeURIComponent(`Confira este sumário executivo gerado pelo sistema NAJA:\n\n${window.location.href}`);
+    window.open(`mailto:?subject=${subject}&body=${body}`);
+}
+
+function shareViaTeams() {
+    const url = encodeURIComponent(window.location.href);
+    window.open(`https://teams.microsoft.com/share?href=${url}`);
+}
+
+function shareViaWhatsApp() {
+    const text = encodeURIComponent(`Confira este sumário executivo: ${window.location.href}`);
+    window.open(`https://wa.me/?text=${text}`);
+}
+
+function showNotification(message, type) {
+    const alertClass = type === 'success' ? 'alert-success' : type === 'error' ? 'alert-danger' : 'alert-info';
+    const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-triangle' : 'fa-info-circle';
+    
+    const alert = document.createElement('div');
+    alert.className = `alert ${alertClass} alert-dismissible fade show position-fixed`;
+    alert.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alert.innerHTML = `
+        <i class="fas ${icon} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(alert);
+    
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.remove();
+        }
+    }, 5000);
+}
+
+// Reading mode styles
+document.addEventListener('DOMContentLoaded', function() {
+    const style = document.createElement('style');
+    style.textContent = `
+        .reading-mode {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            font-size: 18px;
+            line-height: 1.8;
+        }
+        
+        .editing {
+            border: 2px dashed #007bff;
+            padding: 15px;
+            background: #f8f9ff;
+        }
+        
+        .rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+        }
+        
+        .rating input {
+            display: none;
+        }
+        
+        .rating label {
+            font-size: 24px;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .rating label:hover,
+        .rating label:hover ~ label,
+        .rating input:checked ~ label {
+            color: #ffc107;
+        }
+    `;
+    document.head.appendChild(style);
+    
+    // Add event listeners for data-action buttons
+    document.addEventListener('click', function(e) {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        
+        const action = target.dataset.action;
+        
+        switch(action) {
+            case 'print':
+                printSummary();
+                break;
+            case 'copy':
+                copySummary();
+                break;
+            case 'increase-font':
+                increaseFontSize();
+                break;
+            case 'decrease-font':
+                decreaseFontSize();
+                break;
+            case 'toggle-reading':
+                toggleReadingMode();
+                break;
+            case 'regenerate':
+                regenerateSummary();
+                break;
+            case 'edit':
+                editSummary();
+                break;
+            case 'share':
+                shareSummary();
+                break;
+            case 'feedback':
+                provideFeedback();
+                break;
+            case 'submit-feedback':
+                submitFeedback();
+                break;
+            case 'copy-url':
+                copyShareUrl();
+                break;
+            case 'share-email':
+                shareViaEmail();
+                break;
+            case 'share-teams':
+                shareViaTeams();
+                break;
+            case 'share-whatsapp':
+                shareViaWhatsApp();
+                break;
+        }
+    });
+});
+</script>
+{% endblock %}

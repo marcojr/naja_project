@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found - NAJA{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow border-left-warning">
+            <div class="card-body text-center py-5">
+                <div class="error-icon mb-4">
+                    <i class="fas fa-exclamation-triangle fa-4x text-warning"></i>
+                </div>
+                
+                <h1 class="h3 mb-3 text-warning">Page Not Found</h1>
+                
+                <p class="lead text-muted mb-4">
+                    The page you're looking for doesn't exist or has been moved.
+                </p>
+                
+                <div class="alert alert-warning mb-4">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Status:</strong> HTTP 404 - Not Found
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="card border-primary">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-home me-2"></i>
+                                    Dashboard
+                                </h6>
+                                <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">
+                                    Go to Home
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <div class="card border-secondary">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-redo me-2"></i>
+                                    Try Again
+                                </h6>
+                                <button onclick="location.reload()" class="btn btn-secondary btn-sm">
+                                    Reload
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <div class="card border-info">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-history me-2"></i>
+                                    Go Back
+                                </h6>
+                                <button onclick="history.back()" class="btn btn-info btn-sm">
+                                    Previous Page
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="text-muted">
+                    <small>
+                        <i class="fas fa-brain me-1"></i>
+                        <strong>NAJA Dashboard</strong> - Natural AI for Juridical Analysis
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

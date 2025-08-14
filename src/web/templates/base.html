@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NAJA Executive Dashboard{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', path='/css/dashboard.css') }}" rel="stylesheet">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-light">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-chart-line me-2"></i>
+                NAJA Dashboard
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.url.path == '/' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-tachometer-alt me-1"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.url.path == '/generate' %}active{% endif %}" href="{{ url_for('generate_summary') }}">
+                            <i class="fas fa-file-alt me-1"></i>
+                            Generate Summary
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.url.path == '/analytics' %}active{% endif %}" href="{{ url_for('analytics') }}">
+                            <i class="fas fa-chart-bar me-1"></i>
+                            Analytics
+                        </a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="exportDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-download me-1"></i>
+                            Export
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ url_for('export_data') }}?format=pdf">
+                                <i class="fas fa-file-pdf me-2"></i>PDF
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('export_data') }}?format=pptx">
+                                <i class="fas fa-file-powerpoint me-2"></i>PowerPoint
+                            </a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('export_data') }}?format=json">
+                                <i class="fas fa-file-code me-2"></i>JSON
+                            </a></li>
+                        </ul>
+                    </li>
+                    
+                    <li class="nav-item">
+                        <span class="navbar-text">
+                            <span id="system-status" class="badge bg-success">
+                                <i class="fas fa-circle me-1"></i>
+                                Online
+                            </span>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+            {% if category == 'error' %}
+                <i class="fas fa-exclamation-triangle me-2"></i>
+            {% elif category == 'success' %}
+                <i class="fas fa-check-circle me-2"></i>
+            {% elif category == 'info' %}
+                <i class="fas fa-info-circle me-2"></i>
+            {% elif category == 'warning' %}
+                <i class="fas fa-exclamation-circle me-2"></i>
+            {% endif %}
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="container-fluid py-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6><i class="fas fa-brain me-2"></i>NAJA - Natural AI for Juridical Analysis</h6>
+                    <p class="mb-0 text-muted small">
+                        Intelligent Document Analysis and Generation System
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0 text-muted small">
+                        Version 1.0 | <span id="current-time"></span>
+                    </p>
+                    <p class="mb-0 text-muted small">
+                        <span id="api-status-footer">API Status: <span class="text-success">Conectado</span></span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString('en-US', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            document.getElementById('current-time').textContent = timeString;
+        }
+        
+        // Check system status
+        async function checkSystemStatus() {
+            try {
+                const response = await fetch('/api/health');
+                const data = await response.json();
+                
+                const statusElement = document.getElementById('system-status');
+                const footerStatusElement = document.getElementById('api-status-footer');
+                
+                if (data.api_available) {
+                    statusElement.className = 'badge bg-success';
+                    statusElement.innerHTML = '<i class="fas fa-circle me-1"></i>Online';
+                    footerStatusElement.innerHTML = 'API Status: <span class="text-success">Conectado</span>';
+                } else {
+                    statusElement.className = 'badge bg-warning';
+                    statusElement.innerHTML = '<i class="fas fa-circle me-1"></i>Demo';
+                    footerStatusElement.innerHTML = 'API Status: <span class="text-warning">Demo Mode</span>';
+                }
+            } catch (error) {
+                const statusElement = document.getElementById('system-status');
+                const footerStatusElement = document.getElementById('api-status-footer');
+                
+                statusElement.className = 'badge bg-danger';
+                statusElement.innerHTML = '<i class="fas fa-circle me-1"></i>Offline';
+                footerStatusElement.innerHTML = 'API Status: <span class="text-danger">Desconectado</span>';
+            }
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            checkSystemStatus();
+            
+            // Update time every minute
+            setInterval(updateTime, 60000);
+            
+            // Check status every 30 seconds
+            setInterval(checkSystemStatus, 30000);
+        });
+        
+        // Auto-hide alerts after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+        });
+    </script>
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
